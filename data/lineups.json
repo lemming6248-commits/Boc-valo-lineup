@@ -1,4 +1,22 @@
 {
-  "updatedAt": 1796216297426,
-  "lineups": []
+  "updatedAt": 1796216375068,
+  "lineups": [
+    {
+      "id": "lineup_1796216375067",
+      "map": "Summit",
+      "side": "Attack",
+      "site": "A Site",
+      "agent": "KAY/O",
+      "title": "A Door",
+      "standDesc": "A Lobby",
+      "standImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-door-stand_1796216338954.jpg",
+      "hudDesc": "",
+      "hudImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-door-hud_1796216350934.jpg",
+      "throwType": "Jump Throw",
+      "landDesc": "Lands on A Site (Jump Throw).",
+      "landImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-door-land_1796216358641.jpg",
+      "videoUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/videos/a-door_1796216365588.mp4",
+      "updatedAt": 1796216375067
+    }
+  ]
 }
