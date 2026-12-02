@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796215643466,
+  "updatedAt": 1796216044545,
   "ownerPassHash": "90d27360a80d918cc2bb775624af8078527849a87bf19bd019c766ce933d0978",
   "siteConfig": {
     "title": "VALO LINEUPS",
@@ -55,6 +55,10 @@
       {
         "name": "Fracture",
         "active": false
+      },
+      {
+        "name": "Summit",
+        "active": true
       }
     ]
   }
