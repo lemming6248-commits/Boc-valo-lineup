@@ -1,0 +1,61 @@
+{
+  "updatedAt": 1796215643466,
+  "ownerPassHash": "90d27360a80d918cc2bb775624af8078527849a87bf19bd019c766ce933d0978",
+  "siteConfig": {
+    "title": "VALO LINEUPS",
+    "actBadge": "V26 ACT 2",
+    "subtitle": "Tactical Utility, Molly & Recon Lineup Database",
+    "iconType": "tactical",
+    "customIconUrl": "",
+    "maps": [
+      {
+        "name": "Haven",
+        "active": true
+      },
+      {
+        "name": "Corrode",
+        "active": true
+      },
+      {
+        "name": "Bind",
+        "active": true
+      },
+      {
+        "name": "Sunset",
+        "active": true
+      },
+      {
+        "name": "Abyss",
+        "active": true
+      },
+      {
+        "name": "Lotus",
+        "active": true
+      },
+      {
+        "name": "Split",
+        "active": true
+      },
+      {
+        "name": "Ascent",
+        "active": false
+      },
+      {
+        "name": "Icebox",
+        "active": false
+      },
+      {
+        "name": "Breeze",
+        "active": false
+      },
+      {
+        "name": "Pearl",
+        "active": false
+      },
+      {
+        "name": "Fracture",
+        "active": false
+      }
+    ]
+  }
+}
