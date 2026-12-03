@@ -3,8 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VALO // LINEUPS — Tactical Utility Database</title>
-  <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23892CDC'/%3E%3Cpath d='M12 14l19 36h2L52 14h-8.4L32 35.6 20.4 14H12z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <title>BOCCHI VALO LINEUPS — Tactical Utility Database</title>
+  <meta name="description" content="Tactical Utility, Molly & Recon Lineup Database by Bocchi" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BOCCHI VALO LINEUPS" />
+  <meta property="og:title" content="BOCCHI VALO LINEUPS — Tactical Utility Database" />
+  <meta property="og:description" content="Tactical Utility, Molly & Recon Lineup Database by Bocchi" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="BOCCHI VALO LINEUPS — Tactical Utility Database" />
+  <meta name="twitter:description" content="Tactical Utility, Molly & Recon Lineup Database by Bocchi" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg" />
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
@@ -277,12 +287,12 @@
       <!-- Brand / Title -->
       <div class="flex items-center gap-3 min-w-0">
         <div id="site-logo-box" class="w-10 h-10 rounded-xl bg-valRed flex items-center justify-center shadow-lg shadow-valRed/25 shrink-0 overflow-hidden">
-          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l9.5 16h1L22 4h-4.2l-5.8 9.8L6.2 4H2z"/></svg>
+          <img src="https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg" alt="Bocchi Logo" class="w-full h-full object-cover" />
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="site-title-display" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wider text-white truncate">
-              VALO <span class="text-valRed">LINEUPS</span>
+              BOCCHI VALO <span class="text-valRed">LINEUPS</span>
             </h1>
             <span id="site-act-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-valRed/15 text-valRed border border-valRed/30 shrink-0">
               V26 ACT 2
@@ -320,10 +330,10 @@
           <span>+ Add Lineup</span>
         </button>
 
-        <!-- Owner Mode Toggle / Login Button -->
-        <button id="btn-owner-toggle" onclick="handleOwnerToggle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-          <svg id="owner-lock-icon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          <span id="owner-btn-label">Bocchi Login</span>
+        <!-- Owner Mode Toggle / Login Button (Compact lock icon until cursor hovers near it) -->
+        <button id="btn-owner-toggle" onclick="handleOwnerToggle()" class="group flex items-center px-2.5 hover:px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer" title="Bocchi Login">
+          <svg id="owner-lock-icon" class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span id="owner-btn-label" class="max-w-0 opacity-0 overflow-hidden whitespace-nowrap group-hover:max-w-[140px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[140px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-300">Bocchi Login</span>
         </button>
 
         <!-- Quick Hide Top Header Button inside Header -->
@@ -353,9 +363,9 @@
       </div>
 
       <!-- Compact Single-Row Secondary Filters: Agent, Site, Target Site, Utility, Search -->
-      <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+      <div class="grid grid-cols-2 md:flex md:items-end gap-2">
         <!-- Agent Visual Selector -->
-        <div class="col-span-1 md:col-span-3 relative" id="agent-filter-wrapper">
+        <div class="col-span-1 md:flex-1 md:min-w-0 relative" id="agent-filter-wrapper">
           <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Agent</label>
           <button type="button" onclick="toggleAgentFilterMenu()" id="agent-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
             <span class="flex items-center gap-1.5 truncate">
@@ -375,7 +385,7 @@
         </div>
 
         <!-- Site Filter (Attack / Defense, With 60 FPS 0.3s Sliding Pill) -->
-        <div class="col-span-1 md:col-span-3">
+        <div class="col-span-1 md:flex-1 md:min-w-0">
           <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Site</label>
           <div id="side-filter-group" class="relative grid grid-cols-3 gap-0.5 bg-valDark p-0.5 rounded-lg border border-valBorder">
             <span id="side-sliding-pill" class="sliding-active-pill rounded-md"></span>
@@ -386,7 +396,7 @@
         </div>
 
         <!-- Target Site Custom Selector -->
-        <div class="col-span-1 md:col-span-2 relative" id="site-filter-wrapper">
+        <div class="col-span-1 md:flex-1 md:min-w-0 relative" id="site-filter-wrapper">
           <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Target Site</label>
           <button type="button" onclick="toggleSiteFilterMenu()" id="site-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
             <span class="flex items-center gap-1.5 truncate">
@@ -423,7 +433,7 @@
         </div>
 
         <!-- Utility / Ability Type Selector -->
-        <div class="col-span-1 md:col-span-2 relative" id="utility-filter-wrapper">
+        <div class="col-span-1 md:flex-1 md:min-w-0 relative" id="utility-filter-wrapper">
           <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Utility</label>
           <button type="button" onclick="toggleUtilityFilterMenu()" id="utility-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
             <span class="flex items-center gap-1.5 truncate">
@@ -473,12 +483,12 @@
           </div>
         </div>
 
-        <!-- Search Box -->
-        <div class="col-span-2 md:col-span-2">
-          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Search</label>
-          <div class="relative">
-            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Default, shock..." class="w-full bg-valDark border border-valBorder rounded-lg pl-6 pr-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-valRed" />
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <!-- Collapsible Search Box (Magnifying glass icon until cursor hovers near it or text is entered) -->
+        <div id="search-filter-wrapper" class="col-span-2 md:col-span-auto md:shrink-0 group" onmouseenter="document.getElementById('filter-search')?.focus()">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-300">Search</label>
+          <div id="search-input-shell" class="relative flex items-center w-full md:w-8 md:group-hover:w-48 md:group-focus-within:w-48 bg-valDark border border-valBorder hover:border-valRed focus-within:border-valRed rounded-lg transition-all duration-300 overflow-hidden cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-focus-within:text-valRed ml-2 shrink-0 pointer-events-none transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="filter-search" oninput="updateSearchBarExpansion(); applyFilters()" onfocus="updateSearchBarExpansion()" onblur="updateSearchBarExpansion()" placeholder="Default, shock..." class="w-full md:w-0 md:group-hover:w-full md:group-focus-within:w-full bg-transparent pl-1.5 pr-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-all duration-300" />
           </div>
         </div>
       </div>
@@ -1203,11 +1213,11 @@
     ];
 
     const DEFAULT_SITE_CONFIG = {
-      title: 'VALO LINEUPS',
+      title: 'BOCCHI VALO LINEUPS',
       actBadge: 'V26 ACT 2',
       subtitle: 'Tactical Utility, Molly & Recon Lineup Database',
       iconType: 'tactical',
-      customIconUrl: '',
+      customIconUrl: 'https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg',
       maps: [
         { name: 'Haven', active: true },
         { name: 'Corrode', active: true },
@@ -1738,7 +1748,8 @@
         mobileDockAdd?.classList.add('flex');
         if (btnLabel) btnLabel.textContent = 'Bocchi Unlocked';
         if (btnToggle) {
-          btnToggle.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valTeal/15 hover:bg-valTeal/25 text-valTeal border border-valTeal/40 text-xs sm:text-sm font-semibold transition-all cursor-pointer';
+          btnToggle.title = 'Bocchi Unlocked (Click to Lock)';
+          btnToggle.className = 'group flex items-center px-2.5 hover:px-3 py-2 rounded-xl bg-valTeal/15 hover:bg-valTeal/25 text-valTeal border border-valTeal/40 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer';
         }
         if (lockIcon) {
           lockIcon.classList.remove('text-slate-400');
@@ -1754,7 +1765,8 @@
         mobileDockAdd?.classList.remove('flex');
         if (btnLabel) btnLabel.textContent = 'Bocchi Login';
         if (btnToggle) {
-          btnToggle.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all cursor-pointer';
+          btnToggle.title = 'Bocchi Login';
+          btnToggle.className = 'group flex items-center px-2.5 hover:px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer';
         }
         if (lockIcon) {
           lockIcon.classList.add('text-slate-400');
@@ -2038,13 +2050,34 @@
 
     function populateDropdowns() {
       renderFilterAgentGrid();
-      const formMap = document.getElementById('form-map');
-      if (formMap) {
-        formMap.innerHTML = (siteConfig.maps || [])
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`)
+      const formMapSel = document.getElementById('form-map');
+      if (formMapSel) {
+        const currentMap = formMapSel.value;
+        const sortedMaps = (siteConfig.maps || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+        formMapSel.innerHTML = sortedMaps
+          .map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}${m.active ? '' : ' (Out of Pool)'}</option>`)
           .join('');
+        if (currentMap && sortedMaps.some(m => m.name === currentMap)) {
+          formMapSel.value = currentMap;
+        }
+      }
+    }
+
+    function updateSearchBarExpansion() {
+      const input = document.getElementById('filter-search');
+      const shell = document.getElementById('search-input-shell');
+      if (!input || !shell) return;
+      const hasText = input.value.trim().length > 0;
+      if (hasText) {
+        shell.classList.remove('md:w-8');
+        shell.classList.add('md:w-48');
+        input.classList.remove('md:w-0', 'md:opacity-0');
+        input.classList.add('md:w-full', 'md:opacity-100');
+      } else {
+        shell.classList.add('md:w-8');
+        shell.classList.remove('md:w-48');
+        input.classList.add('md:w-0', 'md:opacity-0');
+        input.classList.remove('md:w-full', 'md:opacity-100');
       }
     }
 
@@ -2053,6 +2086,7 @@
       selectedSide = 'ALL';
       const searchEl = document.getElementById('filter-search');
       if (searchEl) searchEl.value = '';
+      updateSearchBarExpansion();
       selectFilterAgent('ALL');
       selectFilterSite('ALL', 'All Sites', 'ALL');
       selectFilterUtility('ALL', 'All Utility', 'ALL');
