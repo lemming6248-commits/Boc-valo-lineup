@@ -1,12 +1,12 @@
 {
-  "updatedAt": 1796294596730,
+  "updatedAt": 1796294631282,
   "ownerPassHash": "90d27360a80d918cc2bb775624af8078527849a87bf19bd019c766ce933d0978",
   "siteConfig": {
     "title": "VALO LINEUPS",
     "actBadge": "V26 ACT 2",
     "subtitle": "Tactical Utility, Molly & Recon Lineup Database",
     "iconType": "tactical",
-    "customIconUrl": "",
+    "customIconUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg",
     "maps": [
       {
         "name": "Haven",
