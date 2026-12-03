@@ -1,6 +1,24 @@
 {
-  "updatedAt": 1796297637577,
+  "updatedAt": 1796302411575,
   "lineups": [
+    {
+      "id": "lineup_1796302411574",
+      "map": "Abyss",
+      "side": "Attack",
+      "site": "A Site",
+      "utilityType": "Molly",
+      "agent": "Vyse",
+      "title": "A Back Site",
+      "standDesc": "A Lobby",
+      "standImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-back-site_stand_1796302054452.jpg",
+      "hudDesc": "",
+      "hudImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-back-site_hud_1796302076422.jpg",
+      "throwType": "Jump Throw",
+      "landDesc": "Lands on A Site (Jump Throw).",
+      "landImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/a-back-site_land_1796302366412.jpg",
+      "videoUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/videos/a-back-site_1796302402716.mp4",
+      "updatedAt": 1796302411574
+    },
     {
       "id": "lineup_1796216375067",
       "map": "Summit",
