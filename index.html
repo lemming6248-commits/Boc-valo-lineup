@@ -922,7 +922,18 @@
         </div>
 
         <!-- Colors + Undo/Reset -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Zoom Controls (1x - 5x) -->
+          <div class="flex items-center gap-1 bg-valDark px-2 py-1 rounded-xl border border-valBorder">
+            <button type="button" onclick="adjustAnnotatorZoom(-0.5)" class="px-1.5 py-0.5 rounded hover:bg-slate-800 text-xs font-bold text-slate-200 cursor-pointer" title="Zoom Out (-)">−</button>
+            <button type="button" onclick="resetAnnotatorZoom()" id="annotator-zoom-label" class="px-1.5 py-0.5 rounded hover:bg-slate-800 text-[11px] font-mono font-bold text-valTeal cursor-pointer min-w-[44px] text-center" title="Reset Zoom to 100%">100%</button>
+            <button type="button" onclick="adjustAnnotatorZoom(0.5)" class="px-1.5 py-0.5 rounded hover:bg-slate-800 text-xs font-bold text-slate-200 cursor-pointer" title="Zoom In (+)">+</button>
+          </div>
+
+          <button type="button" onclick="setAnnotatorTool('pan')" data-tool="pan" class="annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valBorder bg-valDark text-slate-300 hover:text-white transition cursor-pointer" title="Drag to pan when zoomed in (or hold Space + Drag)">
+            ✋ Pan
+          </button>
+
           <div class="flex items-center gap-1 bg-valDark px-2 py-1 rounded-xl border border-valBorder">
             <button type="button" onclick="setAnnotatorColor('#FF4655')" data-color="#FF4655" class="annotator-color-btn w-5 h-5 rounded-full bg-[#FF4655] ring-2 ring-white cursor-pointer" title="Valorant Red"></button>
             <button type="button" onclick="setAnnotatorColor('#14B8A6')" data-color="#14B8A6" class="annotator-color-btn w-5 h-5 rounded-full bg-[#14B8A6] opacity-70 hover:opacity-100 cursor-pointer" title="Tactical Teal"></button>
@@ -939,14 +950,14 @@
         </div>
       </div>
 
-      <!-- Canvas Workspace -->
-      <div class="p-3 bg-black/90 flex items-center justify-center overflow-auto max-h-[65vh]">
-        <canvas id="annotator-canvas" class="max-w-full max-h-[60vh] rounded-lg border border-valBorder cursor-crosshair touch-none"></canvas>
+      <!-- Canvas Workspace (Zoomable & Pannable Viewport) -->
+      <div id="annotator-viewport" class="relative w-full h-[60vh] bg-black/95 flex items-center justify-center overflow-hidden select-none">
+        <canvas id="annotator-canvas" class="max-w-full max-h-full rounded-lg border border-valBorder cursor-crosshair touch-none origin-center"></canvas>
       </div>
 
       <!-- Footer -->
       <div class="px-4 py-3 bg-valDark border-t border-valBorder flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-[11px] text-slate-400">Drag on the screenshot to draw circles, arrows, or freehand marks.</span>
+        <span class="text-[11px] text-slate-400">Scroll wheel (or +/-) to zoom up to 500% • Hold <strong class="text-slate-300">Space + Drag</strong> or use <strong class="text-slate-300">✋ Pan</strong> to move around.</span>
         <div class="flex items-center gap-2 ml-auto">
           <button type="button" onclick="closeAnnotatorModal()" class="px-4 py-2 rounded-xl bg-valCard hover:bg-slate-800 border border-valBorder text-xs font-bold uppercase text-slate-300 cursor-pointer">
             Skip / Keep Original
@@ -2094,7 +2105,6 @@
         const sideBadgeClass = isAttack
           ? 'bg-valRed text-white'
           : 'bg-valTeal text-slate-950';
-        const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
         const utilKey = resolveLineupUtility(item);
         const utilMeta = UTILITY_TYPES[utilKey] || UTILITY_TYPES.Molly;
 
@@ -2115,7 +2125,7 @@
                 </span>
               </div>
 
-              <!-- Bottom Agent Avatar & Utility/Video Pills -->
+              <!-- Bottom Agent Avatar & Utility Pill -->
               <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">
                 <div class="hidden sm:flex items-center gap-1.5 bg-black/75 backdrop-blur-sm pr-2 pl-1 py-0.5 rounded-lg border border-white/10 min-w-0">
                   <img src="${getAgentAvatarUrl(item.agent)}" alt="${escapeHtml(item.agent)}" class="w-4 h-4 rounded object-cover shrink-0" />
@@ -2126,7 +2136,6 @@
                     <img src="${escapeHtml(utilMeta.iconUrl)}" alt="${escapeHtml(utilMeta.short)}" class="w-3 h-3 object-contain" />
                     <span>${utilMeta.short}</span>
                   </span>
-                  ${hasVideo ? `<span class="px-1.5 py-0.5 rounded bg-black/80 sm:bg-valTeal/20 border border-valTeal/50 text-[9px] font-bold text-valTeal">VID</span>` : ''}
                 </div>
               </div>
             </div>
@@ -2141,13 +2150,12 @@
                 <span class="text-valTeal truncate">${escapeHtml(item.map)} ${escapeHtml(item.site.replace(' Site', ''))}</span>
               </div>
 
-              <h3 class="text-xs font-bold text-white group-hover:text-valRed transition line-clamp-2 leading-snug">
-                ${escapeHtml(item.title)}
-              </h3>
-              <div class="flex items-center justify-between gap-1 pt-1 border-t border-valBorder/60 text-[10px] text-slate-400">
-                <span class="truncate text-amber-400/90 font-medium">${escapeHtml(item.throwType || 'Standard Throw')}</span>
+              <div class="flex items-start justify-between gap-1.5">
+                <h3 class="text-xs font-bold text-white group-hover:text-valRed transition line-clamp-2 leading-snug">
+                  ${escapeHtml(item.title)}
+                </h3>
                 ${isOwner ? `
-                  <button type="button" onclick="event.stopPropagation(); openFormModal('${escapeHtml(item.id)}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-valRed text-slate-200 hover:text-white font-bold transition cursor-pointer shrink-0">
+                  <button type="button" onclick="event.stopPropagation(); openFormModal('${escapeHtml(item.id)}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-valRed text-slate-200 hover:text-white text-[10px] font-bold transition cursor-pointer shrink-0">
                     Edit
                   </button>
                 ` : ''}
@@ -2852,8 +2860,71 @@
       strokes: [],
       currentStroke: null,
       isDrawing: false,
-      pendingFreshUpload: false
+      pendingFreshUpload: false,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      isPanning: false,
+      spacePressed: false,
+      panStartClientX: 0,
+      panStartClientY: 0,
+      panOriginX: 0,
+      panOriginY: 0
     };
+
+    function updateAnnotatorTransform() {
+      const canvas = document.getElementById('annotator-canvas');
+      const zoomLbl = document.getElementById('annotator-zoom-label');
+      if (canvas) {
+        canvas.style.transform = `translate(${annotatorState.panX}px, ${annotatorState.panY}px) scale(${annotatorState.zoom})`;
+        if (annotatorState.isPanning) {
+          canvas.style.cursor = 'grabbing';
+        } else if (annotatorState.tool === 'pan' || annotatorState.spacePressed) {
+          canvas.style.cursor = 'grab';
+        } else {
+          canvas.style.cursor = 'crosshair';
+        }
+      }
+      if (zoomLbl) {
+        zoomLbl.textContent = `${Math.round(annotatorState.zoom * 100)}%`;
+      }
+    }
+
+    function adjustAnnotatorZoom(delta, focalClientX = null, focalClientY = null) {
+      const canvas = document.getElementById('annotator-canvas');
+      const oldZoom = annotatorState.zoom;
+      const newZoom = Math.max(1, Math.min(5, Number((oldZoom + delta).toFixed(2))));
+      if (newZoom === oldZoom) return;
+
+      if (newZoom === 1) {
+        annotatorState.zoom = 1;
+        annotatorState.panX = 0;
+        annotatorState.panY = 0;
+      } else if (canvas && focalClientX !== null && focalClientY !== null) {
+        const rect = canvas.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const offsetX = focalClientX - centerX;
+        const offsetY = focalClientY - centerY;
+        const ratio = newZoom / oldZoom;
+        annotatorState.panX -= offsetX * (ratio - 1);
+        annotatorState.panY -= offsetY * (ratio - 1);
+        annotatorState.zoom = newZoom;
+      } else {
+        const ratio = newZoom / oldZoom;
+        annotatorState.panX *= ratio;
+        annotatorState.panY *= ratio;
+        annotatorState.zoom = newZoom;
+      }
+      updateAnnotatorTransform();
+    }
+
+    function resetAnnotatorZoom() {
+      annotatorState.zoom = 1;
+      annotatorState.panX = 0;
+      annotatorState.panY = 0;
+      updateAnnotatorTransform();
+    }
 
     function openAnnotatorModal(targetInputId, isFreshUpload = false) {
       const inputEl = document.getElementById(targetInputId);
@@ -2871,12 +2942,14 @@
         annotatorState.strokes = [];
         annotatorState.currentStroke = null;
         annotatorState.isDrawing = false;
+        annotatorState.isPanning = false;
         annotatorState.pendingFreshUpload = isFreshUpload;
 
         const canvas = document.getElementById('annotator-canvas');
         canvas.width = img.naturalWidth || img.width;
         canvas.height = img.naturalHeight || img.height;
 
+        resetAnnotatorZoom();
         setAnnotatorTool('circle');
         setAnnotatorColor('#FF4655');
         redrawAnnotatorCanvas();
@@ -2945,6 +3018,7 @@
       const textBar = document.getElementById('annotator-text-bar');
       if (tool === 'text') textBar?.classList.remove('hidden');
       else textBar?.classList.add('hidden');
+      updateAnnotatorTransform();
     }
 
     function setAnnotatorColor(color) {
@@ -2983,11 +3057,52 @@
 
     function initAnnotatorEvents() {
       const canvas = document.getElementById('annotator-canvas');
+      const viewport = document.getElementById('annotator-viewport');
       if (!canvas) return;
+
+      // Wheel zoom inside annotator viewport
+      (viewport || canvas).addEventListener('wheel', (e) => {
+        if (!annotatorState.baseImage) return;
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.35 : -0.35;
+        adjustAnnotatorZoom(step, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Spacebar hold for temporary Pan mode
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !document.getElementById('annotator-modal')?.classList.contains('hidden')) {
+          if (document.activeElement?.tagName !== 'INPUT') {
+            e.preventDefault();
+            annotatorState.spacePressed = true;
+            updateAnnotatorTransform();
+          }
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          annotatorState.spacePressed = false;
+          updateAnnotatorTransform();
+        }
+      });
 
       const onDown = (e) => {
         if (!annotatorState.baseImage) return;
         e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const isMiddleClick = e.button === 1;
+
+        if (annotatorState.tool === 'pan' || annotatorState.spacePressed || isMiddleClick) {
+          annotatorState.isPanning = true;
+          annotatorState.panStartClientX = clientX;
+          annotatorState.panStartClientY = clientY;
+          annotatorState.panOriginX = annotatorState.panX;
+          annotatorState.panOriginY = annotatorState.panY;
+          updateAnnotatorTransform();
+          return;
+        }
+
         const pos = getCanvasCoords(e, canvas);
 
         if (annotatorState.tool === 'text') {
@@ -3018,6 +3133,16 @@
       };
 
       const onMove = (e) => {
+        if (annotatorState.isPanning) {
+          e.preventDefault();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          annotatorState.panX = annotatorState.panOriginX + (clientX - annotatorState.panStartClientX);
+          annotatorState.panY = annotatorState.panOriginY + (clientY - annotatorState.panStartClientY);
+          updateAnnotatorTransform();
+          return;
+        }
+
         if (!annotatorState.isDrawing || !annotatorState.currentStroke) return;
         e.preventDefault();
         const pos = getCanvasCoords(e, canvas);
@@ -3030,6 +3155,10 @@
       };
 
       const onUp = () => {
+        if (annotatorState.isPanning) {
+          annotatorState.isPanning = false;
+          updateAnnotatorTransform();
+        }
         if (!annotatorState.isDrawing || !annotatorState.currentStroke) return;
         annotatorState.isDrawing = false;
         annotatorState.strokes.push(annotatorState.currentStroke);
@@ -3038,7 +3167,7 @@
       };
 
       canvas.addEventListener('mousedown', onDown);
-      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
       canvas.addEventListener('touchstart', onDown, { passive: false });
       canvas.addEventListener('touchmove', onMove, { passive: false });
