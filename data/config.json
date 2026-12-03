@@ -1,10 +1,10 @@
 {
-  "updatedAt": 1796294631282,
+  "updatedAt": 1796294678609,
   "ownerPassHash": "90d27360a80d918cc2bb775624af8078527849a87bf19bd019c766ce933d0978",
   "siteConfig": {
-    "title": "VALO LINEUPS",
+    "title": "Bocchi Valo Lineups",
     "actBadge": "V26 ACT 2",
-    "subtitle": "Tactical Utility, Molly & Recon Lineup Database",
+    "subtitle": "Bocchi",
     "iconType": "tactical",
     "customIconUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/lineup-logo_1796294624633.jpg",
     "maps": [
