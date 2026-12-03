@@ -66,7 +66,7 @@
       background-color: var(--bg-main);
       color: var(--text-primary);
       overflow-x: hidden;
-      transition: background-color 200ms steps(6, end), color 200ms steps(6, end);
+      transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Light-Pink Theme Readability Overrides for High-Contrast Surfaces */
@@ -139,17 +139,17 @@
       will-change: transform;
     }
 
-    /* 30 FPS Tactical Sliding Animation for All Buttons & Upload Labels */
+    /* Smooth 60 FPS (0.3s) Tactical Animation for All Buttons & Upload Labels */
     button,
     label[class*="cursor-pointer"] {
       position: relative;
       overflow: hidden;
       transition:
-        transform 200ms steps(6, end),
-        background-color 200ms steps(6, end),
-        border-color 200ms steps(6, end),
-        color 200ms steps(6, end),
-        box-shadow 200ms steps(6, end);
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     button::after,
@@ -168,7 +168,7 @@
       );
       transform: skewX(-20deg);
       pointer-events: none;
-      transition: left 267ms steps(8, end);
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     button:hover::after,
@@ -186,17 +186,38 @@
       transform: translateY(1px);
     }
 
-    /* Smooth 30 FPS Slide Collapse/Expand for Top Header */
+    /* 60 FPS (0.3s) Gliding Active Pill for Map Tabs & Side Filter */
+    .sliding-active-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: var(--accent-primary);
+      box-shadow: 0 6px 16px -4px rgba(137, 44, 220, 0.45);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, width, height;
+      transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+    }
+
+    [data-theme="light"] .sliding-active-pill {
+      box-shadow: 0 6px 16px -4px rgba(217, 107, 158, 0.45);
+    }
+
+    /* Smooth 60 FPS (0.3s) Slide Collapse/Expand for Top Header */
     #main-top-header {
       max-height: 220px;
       opacity: 1;
       transform: translateY(0);
       overflow: hidden;
       transition:
-        max-height 333ms steps(10, end),
-        opacity 267ms steps(8, end),
-        transform 333ms steps(10, end),
-        border-color 200ms steps(6, end);
+        max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease;
     }
 
     #main-top-header.header-collapsed {
@@ -280,8 +301,8 @@
     <section id="main-filter-section" class="bg-valCard border border-valBorder rounded-2xl p-4 shadow-xl space-y-4 transition-all">
       <!-- Map Pool Tabs -->
       <div class="flex items-center justify-between gap-2 flex-wrap border-b border-valBorder pb-3">
-        <div id="map-filter-tabs" class="flex items-center gap-1.5 flex-wrap">
-          <!-- Populated dynamically by JS -->
+        <div id="map-filter-tabs" class="relative flex items-center gap-1.5 flex-wrap">
+          <!-- Populated dynamically by JS with gliding 60 FPS active pill -->
         </div>
         <button id="btn-toggle-out-maps" onclick="toggleShowOutMaps()" class="text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-valDark/70 border border-valBorder transition cursor-pointer">
           Show Out-of-Pool Maps
@@ -310,26 +331,52 @@
           </div>
         </div>
 
-        <!-- Side Filter -->
+        <!-- Side Filter (With 60 FPS 0.3s Sliding Pill) -->
         <div class="lg:col-span-3">
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Side</label>
-          <div class="grid grid-cols-3 gap-1 bg-valDark p-1 rounded-xl border border-valBorder">
-            <button type="button" onclick="setSideFilter('ALL')" id="side-btn-ALL" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed text-white transition cursor-pointer">All</button>
-            <button type="button" onclick="setSideFilter('Attack')" id="side-btn-Attack" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer">Attack</button>
-            <button type="button" onclick="setSideFilter('Defense')" id="side-btn-Defense" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer">Defense</button>
+          <div id="side-filter-group" class="relative grid grid-cols-3 gap-1 bg-valDark p-1 rounded-xl border border-valBorder">
+            <span id="side-sliding-pill" class="sliding-active-pill rounded-lg"></span>
+            <button type="button" onclick="setSideFilter('ALL')" id="side-btn-ALL" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-white cursor-pointer">All</button>
+            <button type="button" onclick="setSideFilter('Attack')" id="side-btn-Attack" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Attack</button>
+            <button type="button" onclick="setSideFilter('Defense')" id="side-btn-Defense" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Defense</button>
           </div>
         </div>
 
-        <!-- Site Filter -->
-        <div class="lg:col-span-2">
+        <!-- Target Site Custom Selector (Matches Agent GUI Style, Text-Only) -->
+        <div class="lg:col-span-2 relative" id="site-filter-wrapper">
           <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target Site</label>
-          <select id="filter-site" onchange="applyFilters()" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-valRed">
-            <option value="ALL">All Sites</option>
-            <option value="A Site">A Site</option>
-            <option value="B Site">B Site</option>
-            <option value="C Site">C Site</option>
-            <option value="Mid">Mid</option>
-          </select>
+          <button type="button" onclick="toggleSiteFilterMenu()" id="site-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-xl px-3 py-1.5 text-sm text-white flex items-center justify-between gap-2 transition cursor-pointer">
+            <span class="flex items-center gap-2 truncate">
+              <span id="site-filter-trigger-badge" class="w-6 h-6 rounded-lg bg-valCard border border-valBorder flex items-center justify-center text-[10px] font-bold text-valTeal shrink-0">ALL</span>
+              <span id="site-filter-trigger-label" class="font-semibold truncate">All Sites</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <input type="hidden" id="filter-site" value="ALL" />
+
+          <!-- Target Site Dropdown Panel -->
+          <div id="site-filter-menu" class="hidden absolute left-0 sm:w-56 w-full mt-1.5 z-40 bg-valCard border border-valBorder rounded-2xl p-2 shadow-2xl space-y-1">
+            <button type="button" onclick="selectFilterSite('ALL', 'All Sites', 'ALL')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valRed/20 border border-valRed text-xs font-bold text-white transition cursor-pointer" data-site="ALL">
+              <span class="w-6 h-6 rounded-lg bg-valDark border border-valBorder text-valTeal flex items-center justify-center text-[10px] font-bold shrink-0">ALL</span>
+              <span>All Sites</span>
+            </button>
+            <button type="button" onclick="selectFilterSite('A Site', 'A Site', 'A')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="A Site">
+              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-valRed flex items-center justify-center text-[11px] font-bold shrink-0">A</span>
+              <span>A Site</span>
+            </button>
+            <button type="button" onclick="selectFilterSite('B Site', 'B Site', 'B')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="B Site">
+              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-valTeal flex items-center justify-center text-[11px] font-bold shrink-0">B</span>
+              <span>B Site</span>
+            </button>
+            <button type="button" onclick="selectFilterSite('C Site', 'C Site', 'C')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="C Site">
+              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-amber-400 flex items-center justify-center text-[11px] font-bold shrink-0">C</span>
+              <span>C Site</span>
+            </button>
+            <button type="button" onclick="selectFilterSite('Mid', 'Mid', 'MID')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="Mid">
+              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-sky-400 flex items-center justify-center text-[10px] font-bold shrink-0">MID</span>
+              <span>Mid</span>
+            </button>
+          </div>
         </div>
 
         <!-- Search Box -->
@@ -1479,13 +1526,51 @@
     // =========================================================================
     // 6. MAP TABS, CLASS-SORTED AGENT SELECTORS & FILTERING
     // =========================================================================
-    function renderMapTabs() {
+    function positionSlidingPill(pillEl, targetBtn, instant = false) {
+      if (!pillEl || !targetBtn) return;
+      if (instant) {
+        pillEl.style.transition = 'none';
+      }
+      pillEl.style.width = `${targetBtn.offsetWidth}px`;
+      pillEl.style.height = `${targetBtn.offsetHeight}px`;
+      pillEl.style.transform = `translate3d(${targetBtn.offsetLeft}px, ${targetBtn.offsetTop}px, 0)`;
+      if (instant) {
+        pillEl.offsetHeight; // Force reflow before restoring 0.3s transition
+        pillEl.style.transition = '';
+      }
+    }
+
+    function updateMapSlidingPill(instant = false) {
+      const container = document.getElementById('map-filter-tabs');
+      const pill = document.getElementById('map-sliding-pill');
+      if (!container || !pill) return;
+      const activeBtn = container.querySelector(`[data-map-tab="${CSS.escape(selectedMap)}"]`);
+      if (activeBtn) {
+        positionSlidingPill(pill, activeBtn, instant);
+      }
+    }
+
+    function updateSideSlidingPill(instant = false) {
+      const pill = document.getElementById('side-sliding-pill');
+      const activeBtn = document.getElementById(`side-btn-${selectedSide}`);
+      if (pill && activeBtn) {
+        positionSlidingPill(pill, activeBtn, instant);
+      }
+    }
+
+    function renderMapTabs(preservePill = false) {
       const container = document.getElementById('map-filter-tabs');
       if (!container) return;
 
+      const prevPill = document.getElementById('map-sliding-pill');
+      const prevTransform = prevPill ? prevPill.style.transform : '';
+      const prevWidth = prevPill ? prevPill.style.width : '';
+      const prevHeight = prevPill ? prevPill.style.height : '';
+
       const allBtnActive = selectedMap === 'ALL';
-      let html = `
-        <button type="button" onclick="selectMapTab('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer ${allBtnActive ? 'bg-valRed text-white shadow-lg shadow-valRed/25' : 'bg-valDark text-slate-300 hover:text-white border border-valBorder'}">
+      let html = `<span id="map-sliding-pill" class="sliding-active-pill rounded-xl"></span>`;
+      html += `
+        <button type="button" data-map-tab="ALL" onclick="selectMapTab('ALL')" class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer ${allBtnActive ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
           All Maps
         </button>
       `;
@@ -1495,18 +1580,31 @@
         const active = selectedMap === m.name;
         const outBadge = !m.active ? `<span class="ml-1 text-[9px] opacity-60">(OUT)</span>` : '';
         html += `
-          <button type="button" onclick="selectMapTab('${escapeHtml(m.name)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer ${active ? 'bg-valRed text-white shadow-lg shadow-valRed/25' : 'bg-valDark text-slate-300 hover:text-white border border-valBorder'}">
+          <button type="button" data-map-tab="${escapeHtml(m.name)}" onclick="selectMapTab('${escapeHtml(m.name)}')" class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer ${active ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
             ${escapeHtml(m.name)}${outBadge}
           </button>
         `;
       });
 
       container.innerHTML = html;
+
+      const newPill = document.getElementById('map-sliding-pill');
+      if (preservePill && newPill && prevWidth) {
+        newPill.style.transition = 'none';
+        newPill.style.width = prevWidth;
+        newPill.style.height = prevHeight;
+        newPill.style.transform = prevTransform;
+        newPill.offsetHeight;
+        newPill.style.transition = '';
+        requestAnimationFrame(() => updateMapSlidingPill(false));
+      } else {
+        requestAnimationFrame(() => updateMapSlidingPill(true));
+      }
     }
 
     function selectMapTab(mapName) {
       selectedMap = mapName;
-      renderMapTabs();
+      renderMapTabs(true);
       applyFilters();
     }
 
@@ -1520,7 +1618,7 @@
         const found = (siteConfig.maps || []).find(m => m.name === selectedMap);
         if (found && !found.active) selectedMap = 'ALL';
       }
-      renderMapTabs();
+      renderMapTabs(true);
       applyFilters();
     }
 
@@ -1605,7 +1703,33 @@
 
     function toggleAgentFilterMenu() {
       const menu = document.getElementById('agent-filter-menu');
+      document.getElementById('site-filter-menu')?.classList.add('hidden');
       menu?.classList.toggle('hidden');
+    }
+
+    function toggleSiteFilterMenu() {
+      const menu = document.getElementById('site-filter-menu');
+      document.getElementById('agent-filter-menu')?.classList.add('hidden');
+      menu?.classList.toggle('hidden');
+    }
+
+    function selectFilterSite(siteVal, labelText, shortBadge) {
+      document.getElementById('filter-site').value = siteVal;
+      const badgeEl = document.getElementById('site-filter-trigger-badge');
+      const labelEl = document.getElementById('site-filter-trigger-label');
+      if (badgeEl) badgeEl.textContent = shortBadge;
+      if (labelEl) labelEl.textContent = labelText;
+
+      document.querySelectorAll('.site-option-btn').forEach(btn => {
+        if (btn.dataset.site === siteVal) {
+          btn.className = 'site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valRed/20 border border-valRed text-xs font-bold text-white transition cursor-pointer';
+        } else {
+          btn.className = 'site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer';
+        }
+      });
+
+      document.getElementById('site-filter-menu')?.classList.add('hidden');
+      applyFilters();
     }
 
     function selectFilterAgent(agentName) {
@@ -1625,28 +1749,29 @@
       applyFilters();
     }
 
-    function setSideFilter(side) {
+    function setSideFilter(side, instant = false) {
       selectedSide = side;
       ['ALL', 'Attack', 'Defense'].forEach(s => {
         const btn = document.getElementById(`side-btn-${s}`);
         if (!btn) return;
         if (s === side) {
-          btn.className = 'side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed text-white transition cursor-pointer';
+          btn.className = 'side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-white cursor-pointer';
         } else {
-          btn.className = 'side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer';
+          btn.className = 'side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer';
         }
       });
+      updateSideSlidingPill(instant);
       applyFilters();
     }
 
     function resetFilters() {
       selectedMap = 'ALL';
       selectedSide = 'ALL';
-      document.getElementById('filter-site').value = 'ALL';
+      selectFilterSite('ALL', 'All Sites', 'ALL');
       document.getElementById('filter-search').value = '';
       selectFilterAgent('ALL');
-      setSideFilter('ALL');
-      renderMapTabs();
+      setSideFilter('ALL', false);
+      renderMapTabs(true);
       applyFilters();
     }
 
@@ -2777,18 +2902,31 @@
       applySiteTheme(savedTheme);
       loadLocalState();
       renderSiteHeader();
-      renderMapTabs();
+      renderMapTabs(false);
+      updateSideSlidingPill(true);
       populateDropdowns();
       updateOwnerUI();
       initAnnotatorEvents();
       initGithubSync(false);
 
-      // Close agent dropdown if clicking outside
+      // Keep sliding pills aligned on window resize
+      window.addEventListener('resize', () => {
+        updateMapSlidingPill(true);
+        updateSideSlidingPill(true);
+      });
+
+      // Close agent or site dropdown if clicking outside
       document.addEventListener('click', (e) => {
-        const wrapper = document.getElementById('agent-filter-wrapper');
-        const menu = document.getElementById('agent-filter-menu');
-        if (wrapper && menu && !wrapper.contains(e.target)) {
-          menu.classList.add('hidden');
+        const agentWrapper = document.getElementById('agent-filter-wrapper');
+        const agentMenu = document.getElementById('agent-filter-menu');
+        if (agentWrapper && agentMenu && !agentWrapper.contains(e.target)) {
+          agentMenu.classList.add('hidden');
+        }
+
+        const siteWrapper = document.getElementById('site-filter-wrapper');
+        const siteMenu = document.getElementById('site-filter-menu');
+        if (siteWrapper && siteMenu && !siteWrapper.contains(e.target)) {
+          siteMenu.classList.add('hidden');
         }
       });
 
