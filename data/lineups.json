@@ -1,6 +1,24 @@
 {
-  "updatedAt": 1796302807319,
+  "updatedAt": 1796302900457,
   "lineups": [
+    {
+      "id": "lineup_1796302900457",
+      "map": "Abyss",
+      "side": "Attack",
+      "site": "B Site",
+      "utilityType": "Molly",
+      "agent": "Vyse",
+      "title": "B Link",
+      "standDesc": "B Lobby",
+      "standImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-link_stand_1796302846414.jpg",
+      "hudDesc": "",
+      "hudImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-link_hud_1796302875875.jpg",
+      "throwType": "Jump Throw",
+      "landDesc": "Lands on B Site (Jump Throw).",
+      "landImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-link_land_1796302885653.jpg",
+      "videoUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/videos/b-link_1796302889096.mp4",
+      "updatedAt": 1796302900457
+    },
     {
       "id": "lineup_1796302807318",
       "map": "Abyss",
