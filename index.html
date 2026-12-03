@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VALO // LINEUPS — Tactical Utility Database</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif']
+          },
+          colors: {
+            valDark: 'var(--bg-main)',
+            valCard: 'var(--bg-card)',
+            valCardHover: 'var(--bg-card-hover)',
+            valBorder: 'var(--border-main)',
+            valRed: 'var(--accent-primary)',
+            valRedDark: 'var(--accent-primary-dark)',
+            valTeal: 'var(--accent-secondary)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg-main: #06020A;
+      --bg-card: #1A082B;
+      --bg-card-hover: #2C0B47;
+      --border-main: #52057B;
+      --accent-primary: #892CDC;
+      --accent-primary-dark: #6D1EB5;
+      --accent-secondary: #BC6FF1;
+      --text-primary: #F5ECFF;
+      --text-secondary: #D4B8F0;
+      --text-muted: #A986CC;
+      --grid-dot: rgba(188, 111, 241, 0.14);
+      --input-bg: #0E0318;
+    }
+
+    [data-theme="light"] {
+      --bg-main: #F8F2F5;
+      --bg-card: #F5E2EC;
+      --bg-card-hover: #F7C4DC;
+      --border-main: #E4ABC6;
+      --accent-primary: #D96B9E;
+      --accent-primary-dark: #BF5285;
+      --accent-secondary: #B84D82;
+      --text-primary: #3B1829;
+      --text-secondary: #633049;
+      --text-muted: #8A536E;
+      --grid-dot: rgba(217, 107, 158, 0.16);
+      --input-bg: #FFF9FC;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 200ms steps(6, end), color 200ms steps(6, end);
+    }
+
+    /* Light-Pink Theme Readability Overrides for High-Contrast Surfaces */
+    [data-theme="light"] .text-white {
+      color: #3B1829 !important;
+    }
+    [data-theme="light"] .text-slate-200,
+    [data-theme="light"] .text-slate-300 {
+      color: #54263D !important;
+    }
+    [data-theme="light"] .text-slate-400,
+    [data-theme="light"] .text-slate-500 {
+      color: #7D4963 !important;
+    }
+    [data-theme="light"] .bg-slate-800,
+    [data-theme="light"] .bg-slate-900 {
+      background-color: #F7C4DC !important;
+      color: #3B1829 !important;
+    }
+    [data-theme="light"] .border-slate-600,
+    [data-theme="light"] .border-slate-700 {
+      border-color: #E4ABC6 !important;
+    }
+    [data-theme="light"] .bg-valRed,
+    [data-theme="light"] .bg-valRed\/90 {
+      color: #FFFFFF !important;
+    }
+    [data-theme="light"] .bg-valRed span,
+    [data-theme="light"] .bg-valRed svg {
+      color: #FFFFFF !important;
+    }
+    [data-theme="light"] .bg-valTeal,
+    [data-theme="light"] .bg-valTeal\/90 {
+      color: #FFFFFF !important;
+    }
+    [data-theme="light"] input,
+    [data-theme="light"] select,
+    [data-theme="light"] textarea {
+      background-color: var(--input-bg) !important;
+      color: #3B1829 !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-main);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-primary);
+    }
+    .tactical-grid-bg {
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .zoomable-stage {
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .zoomable-stage.is-zoomed {
+      cursor: zoom-out;
+    }
+    .zoomable-stage img {
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+
+    /* 30 FPS Tactical Sliding Animation for All Buttons & Upload Labels */
+    button,
+    label[class*="cursor-pointer"] {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 200ms steps(6, end),
+        background-color 200ms steps(6, end),
+        border-color 200ms steps(6, end),
+        color 200ms steps(6, end),
+        box-shadow 200ms steps(6, end);
+    }
+
+    button::after,
+    label[class*="cursor-pointer"]::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.16) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 267ms steps(8, end);
+    }
+
+    button:hover::after,
+    label[class*="cursor-pointer"]:hover::after {
+      left: 150%;
+    }
+
+    button:hover,
+    label[class*="cursor-pointer"]:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active,
+    label[class*="cursor-pointer"]:active {
+      transform: translateY(1px);
+    }
+
+    /* Smooth 30 FPS Slide Collapse/Expand for Top Header */
+    #main-top-header {
+      max-height: 220px;
+      opacity: 1;
+      transform: translateY(0);
+      overflow: hidden;
+      transition:
+        max-height 333ms steps(10, end),
+        opacity 267ms steps(8, end),
+        transform 333ms steps(10, end),
+        border-color 200ms steps(6, end);
+    }
+
+    #main-top-header.header-collapsed {
+      max-height: 0px;
+      opacity: 0;
+      transform: translateY(-100%);
+      border-bottom-width: 0px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col tactical-grid-bg selection:bg-valRed selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header id="main-top-header" class="sticky top-0 z-30 bg-valDark/95 backdrop-blur-md border-b border-valBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="site-logo-box" class="w-10 h-10 rounded-xl bg-valRed flex items-center justify-center shadow-lg shadow-valRed/25 shrink-0 overflow-hidden">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l9.5 16h1L22 4h-4.2l-5.8 9.8L6.2 4H2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="site-title-display" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wider text-white truncate">
+              VALO <span class="text-valRed">LINEUPS</span>
+            </h1>
+            <span id="site-act-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest rounded-md bg-valRed/15 text-valRed border border-valRed/30 shrink-0">
+              V26 ACT 2
+            </span>
+          </div>
+          <p id="site-subtitle-display" class="text-xs text-slate-400 truncate">
+            Tactical Utility, Molly & Recon Lineup Database
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Theme Switcher Pill (Dark Purple / Light Pink) -->
+        <button type="button" id="btn-theme-toggle" onclick="toggleSiteTheme()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-200 border border-valBorder text-xs font-semibold transition-all cursor-pointer" title="Switch between Dark Purple and Light Pink themes">
+          <span id="theme-swatch-dot" class="w-2.5 h-2.5 rounded-full bg-[#BC6FF1] ring-2 ring-[#52057B]"></span>
+          <span id="theme-toggle-label">Purple Dark</span>
+        </button>
+
+        <!-- Cloud Sync Status Pill -->
+        <div id="sync-status-pill" onclick="forceCloudRefresh()" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-valCard hover:bg-valCardHover border border-valBorder text-[11px] font-mono text-slate-400 cursor-pointer transition" title="Click to force sync latest cloud updates">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-text">Local Mode</span>
+        </div>
+
+        <!-- Owner-only Site & Map Pool Settings Button -->
+        <button id="btn-site-settings" onclick="openSiteSettingsModal()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-200 border border-valBorder text-xs sm:text-sm font-semibold transition-all cursor-pointer" title="Customize Header, Act & Map Pool">
+          <svg class="w-4 h-4 text-valTeal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="hidden md:inline">Site & Maps</span>
+        </button>
+
+        <!-- Owner-only Add Lineup Button -->
+        <button id="btn-add-lineup" onclick="openFormModal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-valRed hover:bg-valRedDark text-white text-xs sm:text-sm font-semibold shadow-lg shadow-valRed/25 transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span>+ Add Lineup</span>
+        </button>
+
+        <!-- Owner Mode Toggle / Login Button -->
+        <button id="btn-owner-toggle" onclick="handleOwnerToggle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+          <svg id="owner-lock-icon" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span id="owner-btn-label">Bocchi Login</span>
+        </button>
+
+        <!-- Quick Hide Top Header Button inside Header -->
+        <button type="button" onclick="toggleTopChrome()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder text-xs font-semibold transition-all cursor-pointer" title="Hide Top Header">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Filter & Search Bar -->
+    <section id="main-filter-section" class="bg-valCard/90 border border-valBorder rounded-2xl p-4 shadow-xl space-y-4 transition-all">
+      <!-- Map Pool Tabs -->
+      <div class="flex items-center justify-between gap-2 flex-wrap border-b border-valBorder/70 pb-3">
+        <div id="map-filter-tabs" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <button id="btn-toggle-out-maps" onclick="toggleShowOutMaps()" class="text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-valDark/70 border border-valBorder transition cursor-pointer">
+          Show Out-of-Pool Maps
+        </button>
+      </div>
+
+      <!-- Secondary Filters: Agent, Side, Site, Search -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <!-- Agent Visual Selector -->
+        <div class="lg:col-span-4 relative" id="agent-filter-wrapper">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Agent</label>
+          <button type="button" onclick="toggleAgentFilterMenu()" id="agent-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-xl px-3 py-1.5 text-sm text-white flex items-center justify-between gap-2 transition cursor-pointer">
+            <span class="flex items-center gap-2.5 truncate">
+              <span id="agent-filter-trigger-icon" class="w-6 h-6 rounded-lg bg-valCard border border-valBorder flex items-center justify-center text-[11px] font-bold text-valRed shrink-0 overflow-hidden">ALL</span>
+              <span id="agent-filter-trigger-label" class="font-semibold truncate">All Agents</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <input type="hidden" id="filter-agent" value="ALL" />
+
+          <!-- Agent Icon Dropdown Grid (Grouped by Role Class) -->
+          <div id="agent-filter-menu" class="hidden absolute left-0 sm:w-[440px] w-full mt-1.5 z-40 bg-valCard border border-valBorder rounded-2xl p-3.5 shadow-2xl max-h-[420px] overflow-y-auto space-y-3">
+            <div id="agent-filter-grid" class="space-y-3">
+              <!-- Populated dynamically with Role-grouped Agent Icons -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Filter -->
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Side</label>
+          <div class="grid grid-cols-3 gap-1 bg-valDark p-1 rounded-xl border border-valBorder">
+            <button type="button" onclick="setSideFilter('ALL')" id="side-btn-ALL" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed text-white transition cursor-pointer">All</button>
+            <button type="button" onclick="setSideFilter('Attack')" id="side-btn-Attack" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer">Attack</button>
+            <button type="button" onclick="setSideFilter('Defense')" id="side-btn-Defense" class="side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer">Defense</button>
+          </div>
+        </div>
+
+        <!-- Site Filter -->
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target Site</label>
+          <select id="filter-site" onchange="applyFilters()" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-valRed">
+            <option value="ALL">All Sites</option>
+            <option value="A Site">A Site</option>
+            <option value="B Site">B Site</option>
+            <option value="C Site">C Site</option>
+            <option value="Mid">Mid</option>
+          </select>
+        </div>
+
+        <!-- Search Box -->
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Search Lineup</label>
+          <div class="relative">
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search default, shock, heaven..." class="w-full bg-valDark border border-valBorder rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-valRed" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-5 bg-valRed rounded-sm"></span>
+        <h2 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wider text-white">
+          Showing Tactical Lineups
+        </h2>
+        <span id="lineup-count-badge" class="px-2.5 py-0.5 text-xs font-bold bg-valCard border border-valBorder rounded-full text-slate-300">
+          0
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="toggleTopChrome()" id="inline-chrome-toggle" class="text-xs text-slate-400 hover:text-valTeal font-medium transition cursor-pointer">
+          Hide Top Header
+        </button>
+        <span class="text-slate-700">•</span>
+        <button type="button" onclick="resetFilters()" class="text-xs text-slate-400 hover:text-valRed font-medium transition cursor-pointer">
+          Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Lineups Grid (Ultra-Compact Mini Card Layout) -->
+    <section id="lineups-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+      <!-- Cards rendered dynamically by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-valCard/60 border border-dashed border-valBorder rounded-2xl p-12 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-valDark border border-valBorder flex items-center justify-center mx-auto text-slate-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h3 class="font-display text-xl font-bold uppercase text-white">No Lineups Found</h3>
+      <p class="text-sm text-slate-400 max-w-md mx-auto">
+        No tactical lineups match your current filter selection. Try resetting filters or switching maps.
+      </p>
+      <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-valRed hover:bg-valRedDark text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+        Clear All Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-valBorder/70 bg-valDark/90 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div class="flex items-center gap-4">
+        <a href="https://discord.gg/PJb5ABwtFb" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-semibold text-slate-200 hover:text-[#5865F2] transition">
+          <svg class="w-4 h-4 text-[#5865F2]" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Bocchi The Rock</span>
+        </a>
+        <span class="text-slate-600">•</span>
+        <a href="https://www.youtube.com/@BocchiBocchi-boc" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-semibold text-slate-200 hover:text-valRed transition">
+          <svg class="w-4 h-4 text-[#FF0000]" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>Bocchi</span>
+        </a>
+      </div>
+      <p class="font-mono text-slate-500">24h Smart Cache • Zero-Ad Direct Media</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: PRO LINEUP DETAIL VIEWER (SPLIT + 2.5x ZOOM)     -->
+  <!-- ========================================================= -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="bg-valCard border border-valBorder rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl my-auto">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 bg-valDark border-b border-valBorder flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="detail-side-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed/20 text-valRed border border-valRed/40">Attack</span>
+          <span id="detail-map-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-200 border border-slate-700">Haven</span>
+          <span id="detail-site-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valTeal/15 text-valTeal border border-valTeal/30">A Site</span>
+          <h3 id="detail-title" class="font-display text-lg sm:text-2xl font-bold text-white uppercase tracking-wide">Lineup Title</h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder transition cursor-pointer" title="Close (Esc)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Agent, Throw Meta & Pro Controls Sub-bar -->
+      <div class="px-4 sm:px-5 py-2 bg-valCard/90 border-b border-valBorder/70 flex items-center justify-between flex-wrap gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <img id="detail-agent-icon" src="" alt="Agent" class="w-6 h-6 rounded-lg bg-valDark border border-valBorder object-cover" />
+          <span class="text-slate-400">Agent:</span>
+          <span id="detail-agent" class="font-bold text-white">Sova</span>
+          <span class="text-slate-600">•</span>
+          <span class="text-slate-400">Throw:</span>
+          <span id="detail-throw" class="font-semibold text-amber-400">Standing Left Click</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Zoom Indicator / Toggle -->
+          <button type="button" id="btn-detail-zoom" onclick="toggleDetailZoom()" class="px-2.5 py-1 rounded-lg bg-valDark hover:bg-slate-800 text-slate-300 border border-valBorder font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Click image or press Z to toggle 2.5x Magnifier">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+            <span id="detail-zoom-label">Zoom 1x (Click Img)</span>
+          </button>
+
+          <!-- Owner Edit Button -->
+          <div id="detail-owner-actions" class="hidden flex items-center gap-2">
+            <button type="button" id="detail-edit-btn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold border border-slate-600 transition cursor-pointer">
+              Edit Lineup
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Tabs + Split Pro View Toggle -->
+      <div class="px-4 sm:px-5 pt-3 bg-valDark/60 border-b border-valBorder flex items-center justify-between gap-2 overflow-x-auto">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="switchDetailTab(0)" id="detail-tab-0" class="detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider bg-valCard text-valRed border-t border-x border-valBorder transition cursor-pointer whitespace-nowrap">
+            01. Stand <span class="hidden md:inline text-[10px] opacity-60 ml-1">[1]</span>
+          </button>
+          <button type="button" onclick="switchDetailTab(1)" id="detail-tab-1" class="detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap">
+            02. HUD Aim <span class="hidden md:inline text-[10px] opacity-60 ml-1">[2]</span>
+          </button>
+          <button type="button" onclick="switchDetailTab(2)" id="detail-tab-2" class="detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap">
+            03. Land <span class="hidden md:inline text-[10px] opacity-60 ml-1">[3]</span>
+          </button>
+          <button type="button" onclick="switchDetailTab(3)" id="detail-tab-3" class="detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-valTeal" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            Video <span class="hidden md:inline text-[10px] opacity-60">[4]</span>
+          </button>
+        </div>
+
+        <!-- Pro Split View Button (01 Stand + 02 HUD Side-by-Side) -->
+        <button type="button" onclick="toggleSplitView()" id="btn-split-view" class="mb-1.5 px-3 py-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0" title="Show 01 Stand + 02 HUD side-by-side (Shortcut: S)">
+          <svg class="w-4 h-4 text-valTeal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/></svg>
+          <span>Split View [S]</span>
+        </button>
+      </div>
+
+      <!-- Media Display Area -->
+      <div class="p-4 sm:p-5 space-y-3">
+        <!-- Single Step Container -->
+        <div id="detail-single-wrapper">
+          <div id="detail-media-container" class="relative w-full aspect-video max-h-[62vh] bg-black rounded-xl overflow-hidden border border-valBorder flex items-center justify-center">
+            <!-- Image or Video rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Side-by-Side Split View Container (01 Stand + 02 HUD Aim) -->
+        <div id="detail-split-wrapper" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Left Pane: 01 Stand Position -->
+          <div class="bg-valDark border border-valBorder rounded-xl overflow-hidden flex flex-col">
+            <div class="px-3 py-1.5 bg-valCard border-b border-valBorder flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-valRed">01. Stand Position</span>
+              <span class="text-[10px] text-slate-400">Click image to zoom</span>
+            </div>
+            <div id="split-stand-stage" class="zoomable-stage relative w-full aspect-video bg-black flex items-center justify-center" onclick="handleStageZoomClick(event, this)" onmousemove="handleStageZoomMove(event, this)" onmouseleave="resetStageZoom(this)">
+              <img id="split-stand-img" src="" alt="Stand Position" class="w-full h-full object-contain" />
+            </div>
+            <p id="split-stand-desc" class="p-3 text-xs text-slate-200 leading-relaxed border-t border-valBorder/70"></p>
+          </div>
+
+          <!-- Right Pane: 02 HUD / Aim Spot -->
+          <div class="bg-valDark border border-valBorder rounded-xl overflow-hidden flex flex-col">
+            <div class="px-3 py-1.5 bg-valCard border-b border-valBorder flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">02. HUD / Aim Spot</span>
+              <span class="text-[10px] text-slate-400">Click image to zoom</span>
+            </div>
+            <div id="split-hud-stage" class="zoomable-stage relative w-full aspect-video bg-black flex items-center justify-center" onclick="handleStageZoomClick(event, this)" onmousemove="handleStageZoomMove(event, this)" onmouseleave="resetStageZoom(this)">
+              <img id="split-hud-img" src="" alt="HUD Placement" class="w-full h-full object-contain" />
+            </div>
+            <p id="split-hud-desc" class="p-3 text-xs text-slate-200 leading-relaxed border-t border-valBorder/70"></p>
+          </div>
+        </div>
+
+        <!-- Step Description Box (Shown in Single View) -->
+        <div id="detail-single-desc-box" class="bg-valDark border border-valBorder rounded-xl p-3.5 flex items-start justify-between gap-4">
+          <div>
+            <span id="detail-step-label" class="text-[11px] font-bold uppercase tracking-widest text-valRed block mb-1">Step 01 — Stand Position</span>
+            <p id="detail-step-desc" class="text-sm text-slate-200 leading-relaxed">Description goes here.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="prevDetailTab()" class="p-2 rounded-lg bg-valCard hover:bg-valCardHover border border-valBorder text-slate-300 transition cursor-pointer" title="Previous Step (Left Arrow)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" onclick="nextDetailTab()" class="p-2 rounded-lg bg-valCard hover:bg-valCardHover border border-valBorder text-slate-300 transition cursor-pointer" title="Next Step (Right Arrow)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcut Legend Footer -->
+        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 px-1 flex-wrap gap-2">
+          <span>Shortcuts: <strong class="text-slate-400">1–4</strong> Steps • <strong class="text-slate-400">S</strong> Split View • <strong class="text-slate-400">Z</strong> 2.5x Zoom • <strong class="text-slate-400">← / →</strong> Navigate • <strong class="text-slate-400">Esc</strong> Close</span>
+          <span class="text-valTeal/80 font-mono">PRO VIEW ACTIVE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: ADD / EDIT LINEUP FORM (OWNER ONLY)              -->
+  <!-- ========================================================= -->
+  <div id="form-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-valCard border border-valBorder rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl my-auto">
+      <div class="px-5 py-4 bg-valDark border-b border-valBorder flex items-center justify-between">
+        <h3 id="form-modal-title" class="font-display text-xl font-bold uppercase tracking-wider text-white">Add New Tactical Lineup</h3>
+        <button type="button" onclick="closeFormModal()" class="p-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="lineup-form" onsubmit="saveLineupForm(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="form-id" />
+
+        <!-- Top Metadata Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Map *</label>
+            <select id="form-map" required class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Side *</label>
+            <select id="form-side" required class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none">
+              <option value="Attack">Attack</option>
+              <option value="Defense">Defense</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Target Site *</label>
+            <select id="form-site" required class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none">
+              <option value="A Site">A Site</option>
+              <option value="B Site">B Site</option>
+              <option value="C Site">C Site</option>
+              <option value="Mid">Mid</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Agent Picker Grid (Sorted by Role Class) -->
+        <div class="bg-valDark/70 border border-valBorder rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold uppercase text-slate-400">Select Agent by Class *</label>
+            <span id="form-selected-agent-badge" class="text-xs font-bold text-valTeal">Sova</span>
+          </div>
+          <input type="hidden" id="form-agent" value="Sova" required />
+          <div id="form-agent-grid" class="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+            <!-- Populated dynamically with Role-grouped Agent Portrait Icons -->
+          </div>
+        </div>
+
+        <!-- Lineup Title -->
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Lineup Title *</label>
+          <input type="text" id="form-title" required placeholder="e.g., A Default Box Post-Plant Molly" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+        </div>
+
+        <!-- GitHub Image Upload Status Banner -->
+        <div id="gh-image-upload-status" class="hidden px-3 py-2 rounded-xl bg-valDark border border-valBorder text-[11px] font-mono text-amber-400"></div>
+
+        <!-- Step 1: Stand Place -->
+        <div class="bg-valDark/70 border border-valBorder rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-valRed">01. Stand Place *</span>
+            <span class="text-[11px] text-slate-400">Screenshot URL or Upload</span>
+          </div>
+          <input type="text" id="form-stand" required placeholder="e.g., Corner next to A Lobby crates" class="w-full bg-valCard border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <input type="text" id="form-stand-img" placeholder="Paste image URL or upload file ->" class="flex-1 min-w-0 bg-valCard border border-valBorder rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:border-valRed focus:outline-none" />
+            <button type="button" onclick="openAnnotatorModal('form-stand-img')" class="px-2.5 py-1.5 rounded-xl bg-valRed/20 hover:bg-valRed/30 border border-valRed/50 text-xs font-semibold text-valRed cursor-pointer shrink-0 transition" title="Draw circles, arrows, or labels on this screenshot">
+              ✏️ Draw
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white cursor-pointer shrink-0">
+              📁 Upload Img
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'form-stand-img')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: HUD Placement -->
+        <div class="bg-valDark/70 border border-valBorder rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-amber-400">02. HUD Placement (Optional)</span>
+            <span class="text-[11px] text-slate-400">Screenshot URL or Upload</span>
+          </div>
+          <input type="text" id="form-hud" placeholder="e.g., Align top-left HUD bar corner with roof tip" class="w-full bg-valCard border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <input type="text" id="form-hud-img" placeholder="Paste image URL or upload file ->" class="flex-1 min-w-0 bg-valCard border border-valBorder rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:border-valRed focus:outline-none" />
+            <button type="button" onclick="openAnnotatorModal('form-hud-img')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-xs font-semibold text-amber-300 cursor-pointer shrink-0 transition" title="Draw circles, arrows, or labels on this screenshot">
+              ✏️ Draw
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white cursor-pointer shrink-0">
+              📁 Upload Img
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'form-hud-img')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 3: Land Place & Throw -->
+        <div class="bg-valDark/70 border border-valBorder rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-valTeal">03. Land Place & Throw (Optional)</span>
+            <span class="text-[11px] text-slate-400">Screenshot URL or Upload</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="form-throw" class="bg-valCard border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none">
+              <option value="Standing Left Click">Standing Left Click</option>
+              <option value="Jump Throw">Jump Throw</option>
+              <option value="Running Throw">Running Throw</option>
+              <option value="1 Charge">1 Charge (Sova / Fade)</option>
+              <option value="2 Charges">2 Charges (Sova)</option>
+              <option value="Full Charge">Full Charge</option>
+              <option value="1 Bounce">1 Bounce</option>
+              <option value="2 Bounces">2 Bounces</option>
+              <option value="Right Click / Alt Fire">Right Click / Alt Fire</option>
+            </select>
+            <input type="text" id="form-land" placeholder="(Optional) e.g., Lands on A Default spike" class="bg-valCard border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+            <input type="text" id="form-land-img" placeholder="Paste image URL or upload file ->" class="flex-1 min-w-0 bg-valCard border border-valBorder rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:border-valRed focus:outline-none" />
+            <button type="button" onclick="openAnnotatorModal('form-land-img')" class="px-2.5 py-1.5 rounded-xl bg-valTeal/20 hover:bg-valTeal/30 border border-valTeal/50 text-xs font-semibold text-valTeal cursor-pointer shrink-0 transition" title="Draw circles, arrows, or labels on this screenshot">
+              ✏️ Draw
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white cursor-pointer shrink-0">
+              📁 Upload Img
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'form-land-img')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 4: Full Tutorial Video (1-Click GitHub Upload or Direct Link) -->
+        <div class="bg-valDark/70 border border-valBorder rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span class="text-xs font-bold uppercase text-valTeal">Full Tutorial Video (Optional)</span>
+            <span class="text-[11px] text-slate-400">1-Click GitHub .mp4 / Streamable / YouTube</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="url" id="form-video-url" placeholder="Click Upload Video or paste .mp4 / Streamable / YouTube URL..." class="flex-1 bg-valCard border border-valBorder rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-valRed focus:outline-none" />
+            <label id="btn-gh-video-upload" class="px-3 py-2 rounded-xl bg-valTeal/20 hover:bg-valTeal/30 border border-valTeal/50 text-xs font-semibold text-valTeal cursor-pointer shrink-0 flex items-center gap-1.5 transition">
+              <span>📁 Upload Video</span>
+              <input type="file" id="gh-video-file-input" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" onchange="handleGithubVideoUpload(event)" />
+            </label>
+            <button type="button" onclick="clearVideoUrlInput()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-300 shrink-0 cursor-pointer">
+              Clear
+            </button>
+          </div>
+          <p id="gh-video-upload-status" class="text-[11px] font-mono text-slate-400 hidden"></p>
+        </div>
+
+        <!-- Form Footer Actions -->
+        <div class="pt-2 flex items-center justify-between gap-3 border-t border-valBorder">
+          <button type="button" id="btn-delete-lineup" onclick="handleDeleteLineupClick()" class="hidden px-4 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/60 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+            Delete Lineup
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl bg-valDark hover:bg-slate-800 text-slate-300 border border-valBorder text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-valRed hover:bg-valRedDark text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-valRed/25 transition cursor-pointer">
+              Save Lineup
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: SCREENSHOT TACTICAL DRAWING ANNOTATOR            -->
+  <!-- ========================================================= -->
+  <div id="annotator-modal" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-valCard border border-valBorder rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl my-auto flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-4 py-3 bg-valDark border-b border-valBorder flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-4 bg-valRed rounded-sm"></span>
+          <h3 class="font-display text-lg font-bold uppercase tracking-wider text-white">Tactical Screenshot Markup (Optional)</h3>
+        </div>
+        <button type="button" onclick="closeAnnotatorModal()" class="p-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder cursor-pointer">✕</button>
+      </div>
+
+      <!-- Drawing Toolbar -->
+      <div class="px-4 py-2.5 bg-valCard/95 border-b border-valBorder flex items-center justify-between gap-2 flex-wrap">
+        <!-- Tool Buttons -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="setAnnotatorTool('circle')" data-tool="circle" class="annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valRed bg-valRed/20 text-white transition cursor-pointer">
+            ⭕ Circle
+          </button>
+          <button type="button" onclick="setAnnotatorTool('arrow')" data-tool="arrow" class="annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valBorder bg-valDark text-slate-300 hover:text-white transition cursor-pointer">
+            ↗️ Arrow
+          </button>
+          <button type="button" onclick="setAnnotatorTool('pen')" data-tool="pen" class="annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valBorder bg-valDark text-slate-300 hover:text-white transition cursor-pointer">
+            ✏️ Pen
+          </button>
+          <button type="button" onclick="setAnnotatorTool('text')" data-tool="text" class="annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valBorder bg-valDark text-slate-300 hover:text-white transition cursor-pointer">
+            🔤 Label
+          </button>
+        </div>
+
+        <!-- Inline Text Label Input (Shown when Label tool is active) -->
+        <div id="annotator-text-bar" class="hidden flex items-center gap-1.5">
+          <input type="text" id="annotator-label-text" value="Aim Here" placeholder="Type callout text..." class="bg-valDark border border-valBorder rounded-lg px-2.5 py-1 text-xs text-white focus:border-valTeal focus:outline-none w-36" />
+          <span class="text-[10px] text-slate-400">Click image to place</span>
+        </div>
+
+        <!-- Colors + Undo/Reset -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 bg-valDark px-2 py-1 rounded-xl border border-valBorder">
+            <button type="button" onclick="setAnnotatorColor('#FF4655')" data-color="#FF4655" class="annotator-color-btn w-5 h-5 rounded-full bg-[#FF4655] ring-2 ring-white cursor-pointer" title="Valorant Red"></button>
+            <button type="button" onclick="setAnnotatorColor('#14B8A6')" data-color="#14B8A6" class="annotator-color-btn w-5 h-5 rounded-full bg-[#14B8A6] opacity-70 hover:opacity-100 cursor-pointer" title="Tactical Teal"></button>
+            <button type="button" onclick="setAnnotatorColor('#FACC15')" data-color="#FACC15" class="annotator-color-btn w-5 h-5 rounded-full bg-[#FACC15] opacity-70 hover:opacity-100 cursor-pointer" title="Highlight Yellow"></button>
+            <button type="button" onclick="setAnnotatorColor('#FFFFFF')" data-color="#FFFFFF" class="annotator-color-btn w-5 h-5 rounded-full bg-white opacity-70 hover:opacity-100 cursor-pointer" title="Crisp White"></button>
+          </div>
+
+          <button type="button" onclick="undoAnnotatorStroke()" class="px-2.5 py-1.5 rounded-xl bg-valDark hover:bg-slate-800 border border-valBorder text-xs font-semibold text-slate-200 cursor-pointer">
+            ↩ Undo
+          </button>
+          <button type="button" onclick="clearAnnotatorStrokes()" class="px-2.5 py-1.5 rounded-xl bg-valDark hover:bg-slate-800 border border-valBorder text-xs font-semibold text-slate-400 hover:text-valRed cursor-pointer">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Workspace -->
+      <div class="p-3 bg-black/90 flex items-center justify-center overflow-auto max-h-[65vh]">
+        <canvas id="annotator-canvas" class="max-w-full max-h-[60vh] rounded-lg border border-valBorder cursor-crosshair touch-none"></canvas>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-3 bg-valDark border-t border-valBorder flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-[11px] text-slate-400">Drag on the screenshot to draw circles, arrows, or freehand marks.</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeAnnotatorModal()" class="px-4 py-2 rounded-xl bg-valCard hover:bg-slate-800 border border-valBorder text-xs font-bold uppercase text-slate-300 cursor-pointer">
+            Skip / Keep Original
+          </button>
+          <button type="button" onclick="applyAnnotatorChanges()" class="px-4 py-2 rounded-xl bg-valTeal hover:bg-teal-600 text-slate-950 text-xs font-bold uppercase tracking-wider shadow-lg cursor-pointer">
+            ✓ Apply Markup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: OWNER LOGIN MODAL                                -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-valCard border border-valBorder rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase tracking-wider text-white">Bocchi Login</h3>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Enter your Bocchi Passcode to add, edit, or delete lineups and configure map pools.
+      </p>
+      <form onsubmit="submitOwnerLogin(event)" class="space-y-3">
+        <input type="password" id="owner-pass-input" required placeholder="Enter passcode..." class="w-full bg-valDark border border-valBorder rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-valRed focus:outline-none" />
+        <p id="login-error-msg" class="hidden text-xs text-valRed font-medium">Incorrect passcode. Please try again.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-valRed hover:bg-valRedDark text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-valRed/25 transition cursor-pointer">
+          Unlock Bocchi Mode
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: SITE BRANDING, MAP POOL & SETTINGS (OWNER ONLY)  -->
+  <!-- ========================================================= -->
+  <div id="site-settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-valCard border border-valBorder rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl my-auto">
+      <div class="px-5 py-4 bg-valDark border-b border-valBorder flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold uppercase tracking-wider text-white">Site Branding & Map Pool</h3>
+        <button type="button" onclick="closeSiteSettingsModal()" class="p-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Header & Act Customization -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-valTeal">1. Header Title, Act Badge & Logo</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Website Title</label>
+              <input type="text" id="settings-title" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Act / Season Badge</label>
+              <input type="text" id="settings-act" placeholder="e.g., V26 ACT 6" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Subtitle Tagline</label>
+            <input type="text" id="settings-subtitle" class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none" />
+          </div>
+
+          <!-- Icon Picker -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Logo Icon Preset or Custom Image</label>
+            <div class="grid grid-cols-4 gap-2 mb-2">
+              <button type="button" onclick="selectIconPreset('tactical')" data-preset="tactical" class="icon-preset-btn p-2.5 rounded-xl bg-valDark border border-valBorder flex flex-col items-center gap-1 text-[11px] text-slate-300 hover:border-valRed cursor-pointer">
+                <span class="w-6 h-6 rounded bg-valRed flex items-center justify-center text-white font-bold">V</span>
+                <span>Tactical V</span>
+              </button>
+              <button type="button" onclick="selectIconPreset('crosshair')" data-preset="crosshair" class="icon-preset-btn p-2.5 rounded-xl bg-valDark border border-valBorder flex flex-col items-center gap-1 text-[11px] text-slate-300 hover:border-valRed cursor-pointer">
+                <span class="w-6 h-6 rounded bg-valRed flex items-center justify-center text-white">⌖</span>
+                <span>Crosshair</span>
+              </button>
+              <button type="button" onclick="selectIconPreset('vwing')" data-preset="vwing" class="icon-preset-btn p-2.5 rounded-xl bg-valDark border border-valBorder flex flex-col items-center gap-1 text-[11px] text-slate-300 hover:border-valRed cursor-pointer">
+                <span class="w-6 h-6 rounded bg-valRed flex items-center justify-center text-white">▼</span>
+                <span>V-Wing</span>
+              </button>
+              <button type="button" onclick="selectIconPreset('recon')" data-preset="recon" class="icon-preset-btn p-2.5 rounded-xl bg-valDark border border-valBorder flex flex-col items-center gap-1 text-[11px] text-slate-300 hover:border-valRed cursor-pointer">
+                <span class="w-6 h-6 rounded bg-valRed flex items-center justify-center text-white">◉</span>
+                <span>Recon</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="settings-custom-icon" placeholder="Or paste custom logo URL / upload icon ->" class="flex-1 bg-valDark border border-valBorder rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:border-valRed focus:outline-none" />
+              <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white cursor-pointer shrink-0">
+                Upload Icon
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'settings-custom-icon')" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Pool Manager -->
+        <div class="space-y-3 pt-3 border-t border-valBorder">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-valTeal">2. Competitive Map Pool Manager</h4>
+            <span class="text-[11px] text-slate-400">Toggle Active / Out-of-Pool</span>
+          </div>
+          <div id="settings-map-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <input type="text" id="settings-new-map" placeholder="Add new map name (e.g., Summit)..." class="flex-1 bg-valDark border border-valBorder rounded-xl px-3 py-2 text-xs text-white focus:border-valRed focus:outline-none" />
+            <button type="button" onclick="addNewMapToPool()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer">
+              + Add Map
+            </button>
+          </div>
+        </div>
+
+        <!-- GitHub Video Auto-Upload Configuration -->
+        <div class="space-y-2.5 pt-3 border-t border-valBorder">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-valTeal">3. GitHub Direct Storage & Media Hosting (100% GitHub)</h4>
+            <span class="text-[10px] font-mono text-slate-400">lemming6248-commits/Boc-valo-lineup</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Saved locally on this PC only (never uploaded publicly). Commits <code class="text-slate-300">data/lineups.json</code>, <code class="text-slate-300">data/config.json</code>, <code class="text-slate-300">images/</code>, and <code class="text-slate-300">videos/</code> directly to your GitHub repository with zero read/write quotas.
+          </p>
+          <input type="password" id="settings-gh-token" placeholder="Paste GitHub Fine-Grained Token (github_pat_...)..." class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-xs text-white focus:border-valTeal focus:outline-none" />
+        </div>
+
+        <!-- Owner Login Passcode (SHA-256 GitHub Synced) -->
+        <div class="space-y-2.5 pt-3 border-t border-valBorder">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-valTeal">4. Owner Login Password (SHA-256 GitHub Synced)</h4>
+            <span id="github-pass-status" class="text-[10px] font-mono text-slate-400">Stored as SHA-256 in data/config.json</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Change your Owner Mode password here. It is hashed with <code class="text-slate-300">SHA-256</code> before saving to <code class="text-slate-300">data/config.json</code> so your real password is never visible in your public repo. Leave blank to keep current password.
+          </p>
+          <input type="password" id="settings-owner-pass" placeholder="Enter new Owner password (leave blank to keep current)..." class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-xs text-white focus:border-valRed focus:outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-valBorder flex justify-end gap-2">
+          <button type="button" onclick="closeSiteSettingsModal()" class="px-4 py-2 rounded-xl bg-valDark text-slate-300 border border-valBorder text-xs font-bold uppercase cursor-pointer">Cancel</button>
+          <button type="button" onclick="saveSiteSettings()" class="px-5 py-2 rounded-xl bg-valTeal hover:bg-teal-600 text-slate-950 text-xs font-bold uppercase tracking-wider cursor-pointer">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-valCard border border-valTeal text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-semibold">
+    <span class="w-2 h-2 rounded-full bg-valTeal"></span>
+    <span id="toast-message">Saved!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, GITHUB REPO CONFIG & DEFAULT STATE
+    // =========================================================================
+    const DEFAULT_OWNER_PASSCODE = 'Bocchi.uwu';
+    const STORAGE_LINEUPS_KEY = 'valo_lineups_data_v1';
+    const STORAGE_LINEUP_SYNC_KEY = 'valo_lineups_last_sync_v1';
+    const STORAGE_CONFIG_KEY = 'valo_lineups_config_v1';
+    const STORAGE_CONFIG_SYNC_KEY = 'valo_lineups_config_sync_v1';
+    const STORAGE_OWNER_KEY = 'valo_lineups_owner_unlocked_v1';
+    const STORAGE_OWNER_HASH_KEY = 'valo_lineups_owner_hash_v1';
+    const STORAGE_GH_TOKEN_KEY = 'valo_lineups_gh_token_v1';
+    const STORAGE_THEME_KEY = 'valo_lineups_theme_v1';
+
+    const GITHUB_VIDEO_OWNER = 'lemming6248-commits';
+    const GITHUB_VIDEO_REPO = 'Boc-valo-lineup';
+    const GITHUB_BRANCH = 'main';
+    const GITHUB_LINEUPS_PATH = 'data/lineups.json';
+    const GITHUB_CONFIG_PATH = 'data/config.json';
+
+    const VALORANT_AGENTS = [
+      // Initiators
+      { name: 'Breach', role: 'Initiator', uuid: '5f8d3a7f-467b-97f3-062c-13acf203c006' },
+      { name: 'Fade', role: 'Initiator', uuid: 'dade69b4-4f5a-8528-247b-219e5a1facd6' },
+      { name: 'Gekko', role: 'Initiator', uuid: 'e370fa57-4757-3604-3648-499e1f642d3f' },
+      { name: 'KAY/O', role: 'Initiator', uuid: '601dbbe7-43ce-be57-2a40-4abd24953621' },
+      { name: 'Skye', role: 'Initiator', uuid: '6f2a04ca-43e0-be17-7f36-b3908627744d' },
+      { name: 'Sova', role: 'Initiator', uuid: '320b2a48-4d9b-a075-30f1-1f93a9b638fa' },
+      { name: 'Tejo', role: 'Initiator', uuid: 'b444168c-4e35-8076-db47-ef9bf368f384' },
+      // Controllers
+      { name: 'Astra', role: 'Controller', uuid: '41fb69c1-4189-7b37-f117-bcaf1e96f1bf' },
+      { name: 'Brimstone', role: 'Controller', uuid: '9f0d8ba9-4140-b941-57d3-a7ad57c6b417' },
+      { name: 'Clove', role: 'Controller', uuid: '1dbf2edd-4729-0984-3115-daa5eed44993' },
+      { name: 'Harbor', role: 'Controller', uuid: '95b78ed7-4637-86d9-7e41-71ba8c293152' },
+      { name: 'Omen', role: 'Controller', uuid: '8e253930-4c05-31dd-1b6c-968525494517' },
+      { name: 'Viper', role: 'Controller', uuid: '707eab51-4836-f488-046a-cda6bf494859' },
+      // Sentinels
+      { name: 'Chamber', role: 'Sentinel', uuid: '22697a3d-45bf-8dd7-4fec-84a9e28c69d7' },
+      { name: 'Cypher', role: 'Sentinel', uuid: '117ed9e3-49f3-6512-3ccf-0cada7e3823b' },
+      { name: 'Deadlock', role: 'Sentinel', uuid: 'cc8b64c8-4b25-4ff9-6e7f-37b4da43d235' },
+      { name: 'Killjoy', role: 'Sentinel', uuid: '1e58de9c-4950-5125-93e9-a0aee9f98746' },
+      { name: 'Sage', role: 'Sentinel', uuid: '569fdd95-4d10-43ab-ca70-79becc718b46' },
+      { name: 'Veto', role: 'Sentinel', uuid: '92eeef5d-43b5-1d4a-8d03-b3927a09034b' },
+      { name: 'Vyse', role: 'Sentinel', uuid: 'efba5359-4016-a1e5-7626-b1ae76895940' },
+      // Duelists
+      { name: 'Iso', role: 'Duelist', uuid: '0e38b510-41a8-5780-5e8f-568b2a4f2d6c' },
+      { name: 'Jett', role: 'Duelist', uuid: 'add6443a-41bd-e414-f6ad-e58d267f4e95' },
+      { name: 'Neon', role: 'Duelist', uuid: 'bb2a4828-46eb-8cd1-e765-15848195d751' },
+      { name: 'Phoenix', role: 'Duelist', uuid: 'eb93336a-449b-9c1b-0a54-a891f7921d69' },
+      { name: 'Raze', role: 'Duelist', uuid: 'f94c3b30-42be-e959-889c-5aa313dba261' },
+      { name: 'Reyna', role: 'Duelist', uuid: 'a3bfb853-43b2-7238-a4f1-ad90e9e46bcc' },
+      { name: 'Waylay', role: 'Duelist', uuid: 'df1cb487-4902-002e-5c17-d28e83e78588' },
+      { name: 'Yoru', role: 'Duelist', uuid: '7f94d92c-4234-0a36-9646-3a87eb8b5c89' }
+    ];
+
+    const AGENT_ROLES = [
+      { key: 'Initiator', label: 'Initiators', badgeColor: 'text-amber-400 border-amber-400/30 bg-amber-400/10' },
+      { key: 'Controller', label: 'Controllers', badgeColor: 'text-valTeal border-valTeal/30 bg-valTeal/10' },
+      { key: 'Sentinel', label: 'Sentinels', badgeColor: 'text-sky-400 border-sky-400/30 bg-sky-400/10' },
+      { key: 'Duelist', label: 'Duelists', badgeColor: 'text-valRed border-valRed/30 bg-valRed/10' }
+    ];
+
+    const DEFAULT_SITE_CONFIG = {
+      title: 'VALO LINEUPS',
+      actBadge: 'V26 ACT 2',
+      subtitle: 'Tactical Utility, Molly & Recon Lineup Database',
+      iconType: 'tactical',
+      customIconUrl: '',
+      maps: [
+        { name: 'Haven', active: true },
+        { name: 'Corrode', active: true },
+        { name: 'Bind', active: true },
+        { name: 'Sunset', active: true },
+        { name: 'Abyss', active: true },
+        { name: 'Lotus', active: true },
+        { name: 'Split', active: true },
+        { name: 'Ascent', active: false },
+        { name: 'Icebox', active: false },
+        { name: 'Breeze', active: false },
+        { name: 'Pearl', active: false },
+        { name: 'Fracture', active: false }
+      ]
+    };
+
+    const SAMPLE_LINEUPS = [
+      {
+        id: 'sample-sova-haven-a',
+        map: 'Haven',
+        side: 'Attack',
+        site: 'A Site',
+        agent: 'Sova',
+        title: 'A Default Box Double Shock Dart (Post-Plant)',
+        throwType: '2 Charges • 1 Bounce',
+        standDesc: 'Tuck tightly into the corner behind A Lobby wooden crates facing A Tower.',
+        standImg: 'https://placehold.co/1280x720/17222D/ECE8E1?text=01.+Stand+in+A+Lobby+Crate+Corner',
+        hudDesc: 'Align the tip of your left charge bar diamond with the top-right corner of the wooden roof beam.',
+        hudImg: 'https://placehold.co/1280x720/1E2C3A/FF4655?text=02.+Align+Charge+Diamond+With+Roof+Corner',
+        landDesc: 'Rebounds off A Heaven wall and lands directly on the A Default spike plant spot.',
+        landImg: 'https://placehold.co/1280x720/0F1923/14B8A6?text=03.+Lands+Directly+On+A+Default+Spike',
+        videoUrl: '',
+        updatedAt: Date.now()
+      },
+      {
+        id: 'sample-viper-bind-b',
+        map: 'Bind',
+        side: 'Attack',
+        site: 'B Site',
+        agent: 'Viper',
+        title: 'B Backside Default Snake Bite from B Long Fountain',
+        throwType: 'Standing Left Click',
+        standDesc: 'Stand inside the B Long fountain corner wedged against the stone wall.',
+        standImg: 'https://placehold.co/1280x720/17222D/ECE8E1?text=01.+Stand+in+B+Long+Fountain+Corner',
+        hudDesc: 'Place the left edge of your toxin fuel bar against the palm tree trunk notch.',
+        hudImg: 'https://placehold.co/1280x720/1E2C3A/FF4655?text=02.+Align+Toxin+HUD+Bar+With+Palm+Tree',
+        landDesc: 'Covers the entire B Default plant behind the radianite container for 6.5 seconds.',
+        landImg: 'https://placehold.co/1280x720/0F1923/14B8A6?text=03.+Snake+Bite+Covers+B+Default+Plant',
+        videoUrl: '',
+        updatedAt: Date.now() - 10000
+      }
+    ];
+
+    // =========================================================================
+    // 2. GLOBAL STATE
+    // =========================================================================
+    let siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+    let lineups = [];
+    let isOwner = false;
+    let ownerPassHash = '';
+    let selectedMap = 'ALL';
+    let selectedSide = 'ALL';
+    let showOutMaps = false;
+    let currentDetailLineup = null;
+    let currentDetailTab = 0;
+    let isDetailSplitView = false;
+    let isDetailZoomed = false;
+    let selectedIconPreset = 'tactical';
+    let isTopChromeHidden = false;
+    let deleteLineupArmed = false;
+    let deleteArmTimer = null;
+    let currentTheme = 'dark';
+
+    // =========================================================================
+    // 3. HELPERS, THEME SWITCHER, SHA-256 & UTF-8 BASE64
+    // =========================================================================
+    function applySiteTheme(themeName) {
+      currentTheme = themeName === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      if (currentTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      localStorage.setItem(STORAGE_THEME_KEY, currentTheme);
+
+      const label = document.getElementById('theme-toggle-label');
+      const dot = document.getElementById('theme-swatch-dot');
+      if (label) {
+        label.textContent = currentTheme === 'dark' ? 'Purple Dark' : 'Pink Light';
+      }
+      if (dot) {
+        dot.className = currentTheme === 'dark'
+          ? 'w-2.5 h-2.5 rounded-full bg-[#BC6FF1] ring-2 ring-[#52057B]'
+          : 'w-2.5 h-2.5 rounded-full bg-[#F7C4DC] ring-2 ring-[#E9A4C4]';
+      }
+    }
+
+    function toggleSiteTheme() {
+      const next = currentTheme === 'dark' ? 'light' : 'dark';
+      applySiteTheme(next);
+      showToast(next === 'dark' ? 'Switched to Dark Purple Theme' : 'Switched to Light Pink Theme');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(String(text));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function getAgentAvatarUrl(agentName) {
+      const found = VALORANT_AGENTS.find(a => a.name.toLowerCase() === String(agentName || '').toLowerCase());
+      if (found) {
+        return `https://media.valorant-api.com/agents/${found.uuid}/displayicon.png`;
+      }
+      const initials = encodeURIComponent((agentName || 'AG').slice(0, 2).toUpperCase());
+      return `https://placehold.co/64x64/1E2C3A/ECE8E1?text=${initials}`;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const textEl = document.getElementById('toast-message');
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function toggleTopChrome() {
+      isTopChromeHidden = !isTopChromeHidden;
+      const header = document.getElementById('main-top-header');
+      const inlineBtn = document.getElementById('inline-chrome-toggle');
+      if (isTopChromeHidden) {
+        header?.classList.add('header-collapsed');
+        if (inlineBtn) inlineBtn.textContent = 'Show Top Header';
+      } else {
+        header?.classList.remove('header-collapsed');
+        if (inlineBtn) inlineBtn.textContent = 'Hide Top Header';
+      }
+    }
+
+    function updateSyncStatus(state, label) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      if (!dot || !text) return;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'synced' ? 'bg-valTeal' :
+        state === 'error' ? 'bg-valRed' : 'bg-amber-400'
+      );
+      text.textContent = label;
+    }
+
+    // =========================================================================
+    // 4. LOCAL STORAGE & 100% GITHUB JSON SYNC
+    // =========================================================================
+    function loadLocalState() {
+      try {
+        const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+        if (savedCfg) {
+          const parsed = JSON.parse(savedCfg);
+          siteConfig = { ...DEFAULT_SITE_CONFIG, ...parsed };
+          if (!Array.isArray(siteConfig.maps) || siteConfig.maps.length === 0) {
+            siteConfig.maps = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.maps));
+          }
+        }
+      } catch (e) {
+        console.warn('Config load warning:', e);
+      }
+
+      try {
+        const savedLineups = localStorage.getItem(STORAGE_LINEUPS_KEY);
+        if (savedLineups) {
+          lineups = JSON.parse(savedLineups);
+        } else {
+          lineups = JSON.parse(JSON.stringify(SAMPLE_LINEUPS));
+        }
+      } catch (e) {
+        lineups = JSON.parse(JSON.stringify(SAMPLE_LINEUPS));
+      }
+
+      ownerPassHash = localStorage.getItem(STORAGE_OWNER_HASH_KEY) || '';
+      isOwner = sessionStorage.getItem(STORAGE_OWNER_KEY) === 'true' || localStorage.getItem(STORAGE_OWNER_KEY) === 'true';
+    }
+
+    function saveLocalLineups() {
+      try {
+        localStorage.setItem(STORAGE_LINEUPS_KEY, JSON.stringify(lineups));
+        localStorage.setItem(STORAGE_LINEUP_SYNC_KEY, String(Date.now()));
+      } catch (e) {
+        console.warn('Local lineup save warning:', e);
+      }
+    }
+
+    function saveLocalConfig() {
+      try {
+        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(siteConfig));
+        localStorage.setItem(STORAGE_CONFIG_SYNC_KEY, String(Date.now()));
+      } catch (e) {
+        console.warn('Local config save warning:', e);
+      }
+    }
+
+    async function githubUpsertJsonFile(repoPath, dataObj, commitMessage) {
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        throw new Error('Missing GitHub Token in Site & Maps settings');
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/contents/${repoPath}`;
+      let existingSha = null;
+
+      try {
+        const getRes = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          existingSha = meta.sha || null;
+        }
+      } catch (e) {
+        // File does not exist yet; will create it
+      }
+
+      const jsonText = JSON.stringify(dataObj, null, 2);
+      const bodyPayload = {
+        message: commitMessage,
+        content: utf8ToBase64(jsonText),
+        branch: GITHUB_BRANCH
+      };
+      if (existingSha) bodyPayload.sha = existingSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bodyPayload)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${putRes.status}`);
+      }
+    }
+
+    async function initGithubSync(forceRefresh = false) {
+      try {
+        const cacheBuster = `?t=${Date.now()}`;
+        const baseRaw = `https://raw.githubusercontent.com/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/${GITHUB_BRANCH}`;
+
+        // 1. Fetch public data/config.json
+        const cfgRes = await fetch(`${baseRaw}/${GITHUB_CONFIG_PATH}${cacheBuster}`);
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          if (cfgData.ownerPassHash) {
+            ownerPassHash = String(cfgData.ownerPassHash);
+            localStorage.setItem(STORAGE_OWNER_HASH_KEY, ownerPassHash);
+          }
+          if (cfgData.siteConfig) {
+            siteConfig = { ...DEFAULT_SITE_CONFIG, ...cfgData.siteConfig };
+            saveLocalConfig();
+            renderSiteHeader();
+            renderMapTabs();
+            populateDropdowns();
+          }
+        }
+
+        // 2. Fetch public data/lineups.json
+        const lineupsRes = await fetch(`${baseRaw}/${GITHUB_LINEUPS_PATH}${cacheBuster}`);
+        if (lineupsRes.ok) {
+          const lineupsData = await lineupsRes.json();
+          const list = Array.isArray(lineupsData) ? lineupsData : (Array.isArray(lineupsData.lineups) ? lineupsData.lineups : null);
+          if (list !== null) {
+            lineups = list;
+            saveLocalLineups();
+            applyFilters();
+          }
+          updateSyncStatus('synced', 'GitHub Synced');
+          if (forceRefresh) showToast('Synced latest lineups from GitHub!');
+        } else if (lineupsRes.status === 404) {
+          updateSyncStatus('local', 'GitHub Ready (New)');
+          if (forceRefresh) showToast('No data/lineups.json in repo yet — save a lineup in Owner Mode to create it!');
+        } else {
+          updateSyncStatus('error', 'GitHub Offline');
+        }
+      } catch (err) {
+        console.warn('GitHub sync warning:', err);
+        updateSyncStatus('error', 'Offline / Local');
+      }
+    }
+
+    function forceCloudRefresh() {
+      updateSyncStatus('local', 'Syncing...');
+      initGithubSync(true);
+    }
+
+    async function syncLineupsBundleToCloud() {
+      saveLocalLineups();
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        updateSyncStatus('local', 'Local Only (No Token)');
+        showToast('Saved locally! Add GitHub Token in Site & Maps to sync to GitHub.');
+        return;
+      }
+      try {
+        updateSyncStatus('local', 'Pushing to GitHub...');
+        await githubUpsertJsonFile(
+          GITHUB_LINEUPS_PATH,
+          { updatedAt: Date.now(), lineups: lineups },
+          `Update lineups (${lineups.length} total)`
+        );
+        updateSyncStatus('synced', 'GitHub Saved');
+      } catch (err) {
+        console.error('Failed to push lineups.json to GitHub:', err);
+        updateSyncStatus('error', 'GitHub Push Error');
+        showToast('Saved locally (GitHub sync error: ' + err.message + ')');
+      }
+    }
+
+    async function syncConfigToCloud(newOwnerHash = null) {
+      saveLocalConfig();
+      if (newOwnerHash) {
+        ownerPassHash = newOwnerHash;
+        localStorage.setItem(STORAGE_OWNER_HASH_KEY, newOwnerHash);
+      }
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        updateSyncStatus('local', 'Local Only (No Token)');
+        showToast('Config saved locally! Add GitHub Token to sync to GitHub.');
+        return;
+      }
+      try {
+        updateSyncStatus('local', 'Pushing Config...');
+        const activeHash = newOwnerHash || ownerPassHash || await sha256Hex(DEFAULT_OWNER_PASSCODE);
+        await githubUpsertJsonFile(
+          GITHUB_CONFIG_PATH,
+          {
+            updatedAt: Date.now(),
+            ownerPassHash: activeHash,
+            siteConfig: siteConfig
+          },
+          'Update site config & map pool'
+        );
+        updateSyncStatus('synced', 'GitHub Config Synced');
+      } catch (err) {
+        console.error('Failed to push config.json to GitHub:', err);
+        updateSyncStatus('error', 'Config Push Error');
+        showToast('Config saved locally (GitHub warning: ' + err.message + ')');
+      }
+    }
+
+    // =========================================================================
+    // 5. HEADER, BRANDING & OWNER AUTHENTICATION
+    // =========================================================================
+    function renderSiteHeader() {
+      const titleEl = document.getElementById('site-title-display');
+      const actEl = document.getElementById('site-act-badge');
+      const subEl = document.getElementById('site-subtitle-display');
+      const logoBox = document.getElementById('site-logo-box');
+
+      if (titleEl) {
+        const rawTitle = (siteConfig.title || 'VALO LINEUPS').trim();
+        const parts = rawTitle.split(/\s+/);
+        if (parts.length > 1) {
+          const last = parts.pop();
+          titleEl.innerHTML = `${escapeHtml(parts.join(' '))} <span class="text-valRed">${escapeHtml(last)}</span>`;
+        } else {
+          titleEl.textContent = rawTitle;
+        }
+      }
+      if (actEl) actEl.textContent = siteConfig.actBadge || 'V26 ACT 6';
+      if (subEl) subEl.textContent = siteConfig.subtitle || 'Instant Mid-Match Utility & Post-Plant Reference';
+
+      if (logoBox) {
+        if (siteConfig.customIconUrl && siteConfig.customIconUrl.trim()) {
+          logoBox.innerHTML = `<img src="${escapeHtml(siteConfig.customIconUrl.trim())}" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+        } else {
+          const preset = siteConfig.iconType || 'tactical';
+          const icons = {
+            tactical: `<svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l9.5 16h1L22 4h-4.2l-5.8 9.8L6.2 4H2z"/></svg>`,
+            crosshair: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>`,
+            vwing: `<svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l9 14L21 5h-4l-5 8-5-8H3z"/></svg>`,
+            recon: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-width="2" stroke-dasharray="4 3"/></svg>`
+          };
+          logoBox.innerHTML = icons[preset] || icons.tactical;
+        }
+      }
+    }
+
+    function updateOwnerUI() {
+      const btnSettings = document.getElementById('btn-site-settings');
+      const btnAdd = document.getElementById('btn-add-lineup');
+      const btnToggle = document.getElementById('btn-owner-toggle');
+      const lockIcon = document.getElementById('owner-lock-icon');
+      const btnLabel = document.getElementById('owner-btn-label');
+
+      if (isOwner) {
+        btnSettings?.classList.remove('hidden');
+        btnSettings?.classList.add('flex');
+        btnAdd?.classList.remove('hidden');
+        btnAdd?.classList.add('flex');
+        if (btnLabel) btnLabel.textContent = 'Bocchi Unlocked';
+        if (btnToggle) {
+          btnToggle.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valTeal/15 hover:bg-valTeal/25 text-valTeal border border-valTeal/40 text-xs sm:text-sm font-semibold transition-all cursor-pointer';
+        }
+        if (lockIcon) {
+          lockIcon.classList.remove('text-slate-400');
+          lockIcon.classList.add('text-valTeal');
+          lockIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>`;
+        }
+      } else {
+        btnSettings?.classList.add('hidden');
+        btnSettings?.classList.remove('flex');
+        btnAdd?.classList.add('hidden');
+        btnAdd?.classList.remove('flex');
+        if (btnLabel) btnLabel.textContent = 'Bocchi Login';
+        if (btnToggle) {
+          btnToggle.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs sm:text-sm font-semibold transition-all cursor-pointer';
+        }
+        if (lockIcon) {
+          lockIcon.classList.add('text-slate-400');
+          lockIcon.classList.remove('text-valTeal');
+          lockIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>`;
+        }
+      }
+      applyFilters();
+    }
+
+    function handleOwnerToggle() {
+      if (isOwner) {
+        isOwner = false;
+        sessionStorage.removeItem(STORAGE_OWNER_KEY);
+        localStorage.removeItem(STORAGE_OWNER_KEY);
+        updateOwnerUI();
+        showToast('Bocchi Mode locked.');
+      } else {
+        document.getElementById('login-error-msg')?.classList.add('hidden');
+        document.getElementById('owner-pass-input').value = '';
+        document.getElementById('login-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('owner-pass-input')?.focus(), 50);
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    async function submitOwnerLogin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('owner-pass-input').value.trim();
+      const enteredHash = await sha256Hex(entered);
+      const expectedHash = ownerPassHash || localStorage.getItem(STORAGE_OWNER_HASH_KEY) || await sha256Hex(DEFAULT_OWNER_PASSCODE);
+
+      if (enteredHash === expectedHash) {
+        isOwner = true;
+        sessionStorage.setItem(STORAGE_OWNER_KEY, 'true');
+        localStorage.setItem(STORAGE_OWNER_KEY, 'true');
+        closeLoginModal();
+        updateOwnerUI();
+        showToast('Bocchi Mode unlocked!');
+      } else {
+        document.getElementById('login-error-msg')?.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. MAP TABS, CLASS-SORTED AGENT SELECTORS & FILTERING
+    // =========================================================================
+    function renderMapTabs() {
+      const container = document.getElementById('map-filter-tabs');
+      if (!container) return;
+
+      const allBtnActive = selectedMap === 'ALL';
+      let html = `
+        <button type="button" onclick="selectMapTab('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer ${allBtnActive ? 'bg-valRed text-white shadow-lg shadow-valRed/25' : 'bg-valDark text-slate-300 hover:text-white border border-valBorder'}">
+          All Maps
+        </button>
+      `;
+
+      const mapsToShow = (siteConfig.maps || []).filter(m => showOutMaps || m.active);
+      mapsToShow.forEach(m => {
+        const active = selectedMap === m.name;
+        const outBadge = !m.active ? `<span class="ml-1 text-[9px] opacity-60">(OUT)</span>` : '';
+        html += `
+          <button type="button" onclick="selectMapTab('${escapeHtml(m.name)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer ${active ? 'bg-valRed text-white shadow-lg shadow-valRed/25' : 'bg-valDark text-slate-300 hover:text-white border border-valBorder'}">
+            ${escapeHtml(m.name)}${outBadge}
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectMapTab(mapName) {
+      selectedMap = mapName;
+      renderMapTabs();
+      applyFilters();
+    }
+
+    function toggleShowOutMaps() {
+      showOutMaps = !showOutMaps;
+      const btn = document.getElementById('btn-toggle-out-maps');
+      if (btn) {
+        btn.textContent = showOutMaps ? 'Hide Out-of-Pool Maps' : 'Show Out-of-Pool Maps';
+      }
+      if (!showOutMaps && selectedMap !== 'ALL') {
+        const found = (siteConfig.maps || []).find(m => m.name === selectedMap);
+        if (found && !found.active) selectedMap = 'ALL';
+      }
+      renderMapTabs();
+      applyFilters();
+    }
+
+    function populateDropdowns() {
+      // 1. Populate Map select inside Add/Edit Form
+      const formMap = document.getElementById('form-map');
+      if (formMap) {
+        formMap.innerHTML = (siteConfig.maps || [])
+          .map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}${m.active ? '' : ' (Out of Pool)'}</option>`)
+          .join('');
+      }
+
+      // 2. Populate Class-Grouped Agent Filter Dropdown Grid
+      const filterGrid = document.getElementById('agent-filter-grid');
+      if (filterGrid) {
+        let html = `
+          <button type="button" onclick="selectFilterAgent('ALL')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-bold text-white transition cursor-pointer">
+            <span class="w-6 h-6 rounded-lg bg-valRed/20 border border-valRed/40 text-valRed flex items-center justify-center text-[10px] font-bold">ALL</span>
+            <span>All Agents</span>
+          </button>
+        `;
+
+        AGENT_ROLES.forEach(roleObj => {
+          const agentsInRole = VALORANT_AGENTS.filter(a => a.role === roleObj.key);
+          html += `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${roleObj.badgeColor}">${roleObj.label}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${agentsInRole.map(a => `
+                  <button type="button" onclick="selectFilterAgent('${escapeHtml(a.name)}')" class="flex items-center gap-1.5 p-1.5 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-left transition cursor-pointer group">
+                    <img src="${getAgentAvatarUrl(a.name)}" alt="${escapeHtml(a.name)}" class="w-6 h-6 rounded-lg bg-slate-900 object-cover shrink-0" />
+                    <span class="text-[11px] font-semibold text-slate-200 group-hover:text-white truncate">${escapeHtml(a.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        });
+        filterGrid.innerHTML = html;
+      }
+
+      // 3. Populate Class-Grouped Agent Selector inside Add/Edit Form
+      renderFormAgentGrid(document.getElementById('form-agent')?.value || 'Sova');
+    }
+
+    function renderFormAgentGrid(selectedAgentName) {
+      const formGrid = document.getElementById('form-agent-grid');
+      const hiddenInput = document.getElementById('form-agent');
+      const badge = document.getElementById('form-selected-agent-badge');
+      if (hiddenInput) hiddenInput.value = selectedAgentName;
+      if (badge) badge.textContent = selectedAgentName;
+      if (!formGrid) return;
+
+      let html = '';
+      AGENT_ROLES.forEach(roleObj => {
+        const agentsInRole = VALORANT_AGENTS.filter(a => a.role === roleObj.key);
+        html += `
+          <div class="space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${roleObj.badgeColor}">${roleObj.label}</span>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              ${agentsInRole.map(a => {
+                const isSelected = a.name === selectedAgentName;
+                return `
+                  <button type="button" onclick="selectFormAgent('${escapeHtml(a.name)}')" class="flex flex-col items-center p-1.5 rounded-xl border text-center transition cursor-pointer ${isSelected ? 'bg-valRed/20 border-valRed text-white shadow-md shadow-valRed/20' : 'bg-valCard border-valBorder text-slate-300 hover:border-slate-500'}">
+                    <img src="${getAgentAvatarUrl(a.name)}" alt="${escapeHtml(a.name)}" class="w-7 h-7 rounded-lg bg-slate-900 object-cover mb-1" />
+                    <span class="text-[10px] font-semibold truncate w-full">${escapeHtml(a.name)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+      formGrid.innerHTML = html;
+    }
+
+    function selectFormAgent(agentName) {
+      renderFormAgentGrid(agentName);
+    }
+
+    function toggleAgentFilterMenu() {
+      const menu = document.getElementById('agent-filter-menu');
+      menu?.classList.toggle('hidden');
+    }
+
+    function selectFilterAgent(agentName) {
+      document.getElementById('filter-agent').value = agentName;
+      const iconBox = document.getElementById('agent-filter-trigger-icon');
+      const labelBox = document.getElementById('agent-filter-trigger-label');
+
+      if (agentName === 'ALL') {
+        if (iconBox) iconBox.innerHTML = 'ALL';
+        if (labelBox) labelBox.textContent = 'All Agents';
+      } else {
+        if (iconBox) iconBox.innerHTML = `<img src="${getAgentAvatarUrl(agentName)}" alt="${escapeHtml(agentName)}" class="w-full h-full object-cover" />`;
+        if (labelBox) labelBox.textContent = agentName;
+      }
+
+      document.getElementById('agent-filter-menu')?.classList.add('hidden');
+      applyFilters();
+    }
+
+    function setSideFilter(side) {
+      selectedSide = side;
+      ['ALL', 'Attack', 'Defense'].forEach(s => {
+        const btn = document.getElementById(`side-btn-${s}`);
+        if (!btn) return;
+        if (s === side) {
+          btn.className = 'side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed text-white transition cursor-pointer';
+        } else {
+          btn.className = 'side-filter-btn py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer';
+        }
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      selectedMap = 'ALL';
+      selectedSide = 'ALL';
+      document.getElementById('filter-site').value = 'ALL';
+      document.getElementById('filter-search').value = '';
+      selectFilterAgent('ALL');
+      setSideFilter('ALL');
+      renderMapTabs();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const agentVal = document.getElementById('filter-agent')?.value || 'ALL';
+      const siteVal = document.getElementById('filter-site')?.value || 'ALL';
+      const query = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+
+      const filtered = lineups.filter(item => {
+        if (selectedMap !== 'ALL' && item.map !== selectedMap) return false;
+        if (agentVal !== 'ALL' && item.agent !== agentVal) return false;
+        if (selectedSide !== 'ALL' && item.side !== selectedSide) return false;
+        if (siteVal !== 'ALL' && item.site !== siteVal) return false;
+        if (query) {
+          const hay = `${item.title} ${item.map} ${item.agent} ${item.site} ${item.standDesc} ${item.hudDesc} ${item.landDesc} ${item.throwType}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      renderLineupsGrid(filtered);
+    }
+
+    function renderLineupsGrid(items) {
+      const grid = document.getElementById('lineups-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('lineup-count-badge');
+      if (countBadge) countBadge.textContent = String(items.length);
+
+      if (!grid) return;
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState?.classList.remove('hidden');
+        return;
+      }
+
+      emptyState?.classList.add('hidden');
+      grid.innerHTML = items.map(item => {
+        const previewImg = item.landImg || item.hudImg || item.standImg || 'https://placehold.co/640x360/17222D/ECE8E1?text=Lineup+Preview';
+        const isAttack = item.side === 'Attack';
+        const sideBadgeClass = isAttack
+          ? 'bg-valRed/90 text-white'
+          : 'bg-valTeal/90 text-slate-950';
+        const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
+
+        return `
+          <article onclick="openDetailModal('${escapeHtml(item.id)}')" class="group bg-valCard hover:bg-valCardHover border border-valBorder hover:border-valRed/70 rounded-xl overflow-hidden shadow-md transition-all cursor-pointer flex flex-col">
+            <!-- Compact Mini Thumbnail -->
+            <div class="relative h-24 bg-valDark overflow-hidden">
+              <img src="${escapeHtml(previewImg)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-valCard via-transparent to-black/40"></div>
+
+              <!-- Top Badges -->
+              <div class="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${sideBadgeClass}">
+                  ${escapeHtml(item.side)}
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-bold uppercase text-slate-200 border border-white/10">
+                  ${escapeHtml(item.map)} • ${escapeHtml(item.site.replace(' Site', ''))}
+                </span>
+              </div>
+
+              <!-- Bottom Agent Avatar & Video Pill -->
+              <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between">
+                <div class="flex items-center gap-1.5 bg-black/75 backdrop-blur-sm pr-2 pl-1 py-0.5 rounded-lg border border-white/10">
+                  <img src="${getAgentAvatarUrl(item.agent)}" alt="${escapeHtml(item.agent)}" class="w-4 h-4 rounded object-cover" />
+                  <span class="text-[10px] font-bold text-white">${escapeHtml(item.agent)}</span>
+                </div>
+                ${hasVideo ? `<span class="px-1.5 py-0.5 rounded bg-valTeal/20 border border-valTeal/50 text-[9px] font-bold text-valTeal">VIDEO</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Compact Card Body -->
+            <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+              <h3 class="text-xs font-bold text-white group-hover:text-valRed transition line-clamp-2 leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+              <div class="flex items-center justify-between gap-1 pt-1 border-t border-valBorder/60 text-[10px] text-slate-400">
+                <span class="truncate text-amber-400/90 font-medium">${escapeHtml(item.throwType || 'Standard Throw')}</span>
+                ${isOwner ? `
+                  <button type="button" onclick="event.stopPropagation(); openFormModal('${escapeHtml(item.id)}')" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-valRed text-slate-200 hover:text-white font-bold transition cursor-pointer shrink-0">
+                    Edit
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. PRO LINEUP DETAIL MODAL (SPLIT VIEW + 2.5x MAGNIFIER + SHORTCUTS)
+    // =========================================================================
+    function openDetailModal(id) {
+      const item = lineups.find(l => l.id === id);
+      if (!item) return;
+      currentDetailLineup = item;
+      currentDetailTab = 0;
+      isDetailZoomed = false;
+
+      document.getElementById('detail-title').textContent = item.title;
+      document.getElementById('detail-map-badge').textContent = item.map;
+      document.getElementById('detail-site-badge').textContent = item.site;
+      document.getElementById('detail-agent').textContent = item.agent;
+      document.getElementById('detail-agent-icon').src = getAgentAvatarUrl(item.agent);
+      document.getElementById('detail-throw').textContent = item.throwType || 'Standing Left Click';
+
+      const sideBadge = document.getElementById('detail-side-badge');
+      sideBadge.textContent = item.side;
+      sideBadge.className = item.side === 'Attack'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed/20 text-valRed border border-valRed/40'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valTeal/20 text-valTeal border border-valTeal/40';
+
+      const ownerActions = document.getElementById('detail-owner-actions');
+      const editBtn = document.getElementById('detail-edit-btn');
+      if (isOwner) {
+        ownerActions?.classList.remove('hidden');
+        if (editBtn) {
+          editBtn.onclick = () => {
+            closeDetailModal();
+            openFormModal(item.id);
+          };
+        }
+      } else {
+        ownerActions?.classList.add('hidden');
+      }
+
+      // Populate Split View Panes
+      document.getElementById('split-stand-img').src = item.standImg || 'https://placehold.co/1280x720/17222D/ECE8E1?text=No+Stand+Screenshot';
+      document.getElementById('split-stand-desc').textContent = item.standDesc || 'Stand at the marked position.';
+      document.getElementById('split-hud-img').src = item.hudImg || item.standImg || 'https://placehold.co/1280x720/1E2C3A/FF4655?text=No+HUD+Screenshot';
+      document.getElementById('split-hud-desc').textContent = item.hudDesc || 'Align crosshair/HUD as shown.';
+
+      updateZoomLabel();
+      renderDetailViewMode();
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      const mediaBox = document.getElementById('detail-media-container');
+      if (mediaBox) mediaBox.innerHTML = '';
+      currentDetailLineup = null;
+      isDetailZoomed = false;
+    }
+
+    function toggleSplitView() {
+      isDetailSplitView = !isDetailSplitView;
+      const btn = document.getElementById('btn-split-view');
+      if (btn) {
+        btn.className = isDetailSplitView
+          ? 'mb-1.5 px-3 py-1.5 rounded-xl bg-valTeal text-slate-950 border border-valTeal text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg shadow-valTeal/20'
+          : 'mb-1.5 px-3 py-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0';
+      }
+      renderDetailViewMode();
+    }
+
+    function renderDetailViewMode() {
+      const singleWrap = document.getElementById('detail-single-wrapper');
+      const splitWrap = document.getElementById('detail-split-wrapper');
+      const singleDescBox = document.getElementById('detail-single-desc-box');
+
+      if (isDetailSplitView) {
+        singleWrap?.classList.add('hidden');
+        singleDescBox?.classList.add('hidden');
+        splitWrap?.classList.remove('hidden');
+      } else {
+        splitWrap?.classList.add('hidden');
+        singleWrap?.classList.remove('hidden');
+        singleDescBox?.classList.remove('hidden');
+        switchDetailTab(currentDetailTab);
+      }
+    }
+
+    function switchDetailTab(tabIdx) {
+      if (!currentDetailLineup) return;
+      if (isDetailSplitView) {
+        isDetailSplitView = false;
+        const btn = document.getElementById('btn-split-view');
+        if (btn) btn.className = 'mb-1.5 px-3 py-1.5 rounded-xl bg-valCard hover:bg-valCardHover text-slate-300 border border-valBorder text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0';
+        document.getElementById('detail-split-wrapper')?.classList.add('hidden');
+        document.getElementById('detail-single-wrapper')?.classList.remove('hidden');
+        document.getElementById('detail-single-desc-box')?.classList.remove('hidden');
+      }
+
+      currentDetailTab = tabIdx;
+      isDetailZoomed = false;
+      updateZoomLabel();
+
+      for (let i = 0; i < 4; i++) {
+        const tabBtn = document.getElementById(`detail-tab-${i}`);
+        if (!tabBtn) continue;
+        if (i === tabIdx) {
+          tabBtn.className = 'detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider bg-valCard text-valRed border-t border-x border-valBorder transition cursor-pointer whitespace-nowrap flex items-center gap-1.5';
+        } else {
+          tabBtn.className = 'detail-tab-btn px-3 sm:px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap flex items-center gap-1.5';
+        }
+      }
+
+      const container = document.getElementById('detail-media-container');
+      const stepLabel = document.getElementById('detail-step-label');
+      const stepDesc = document.getElementById('detail-step-desc');
+      const item = currentDetailLineup;
+
+      if (tabIdx === 0) {
+        stepLabel.textContent = 'Step 01 — Stand Position';
+        stepDesc.textContent = item.standDesc || 'Stand at the marked position.';
+        const src = item.standImg || 'https://placehold.co/1280x720/17222D/ECE8E1?text=No+Stand+Screenshot';
+        container.innerHTML = `
+          <div id="single-zoom-stage" class="zoomable-stage w-full h-full flex items-center justify-center" onclick="handleStageZoomClick(event, this)" onmousemove="handleStageZoomMove(event, this)" onmouseleave="resetStageZoom(this)">
+            <img src="${escapeHtml(src)}" alt="Stand Position" class="w-full h-full object-contain" />
+          </div>
+        `;
+      } else if (tabIdx === 1) {
+        stepLabel.textContent = 'Step 02 — HUD / Crosshair Alignment';
+        stepDesc.textContent = item.hudDesc || 'Align HUD/crosshair as shown in the reference screenshot.';
+        const src = item.hudImg || item.standImg || 'https://placehold.co/1280x720/1E2C3A/FF4655?text=No+HUD+Screenshot';
+        container.innerHTML = `
+          <div id="single-zoom-stage" class="zoomable-stage w-full h-full flex items-center justify-center" onclick="handleStageZoomClick(event, this)" onmousemove="handleStageZoomMove(event, this)" onmouseleave="resetStageZoom(this)">
+            <img src="${escapeHtml(src)}" alt="HUD Placement" class="w-full h-full object-contain" />
+          </div>
+        `;
+      } else if (tabIdx === 2) {
+        stepLabel.textContent = 'Step 03 — Utility Landing Spot';
+        stepDesc.textContent = item.landDesc || `Utility lands on ${item.site} (${item.throwType || 'Standard Throw'}).`;
+        const src = item.landImg || item.hudImg || item.standImg || 'https://placehold.co/1280x720/0F1923/14B8A6?text=No+Landing+Screenshot';
+        container.innerHTML = `
+          <div id="single-zoom-stage" class="zoomable-stage w-full h-full flex items-center justify-center" onclick="handleStageZoomClick(event, this)" onmousemove="handleStageZoomMove(event, this)" onmouseleave="resetStageZoom(this)">
+            <img src="${escapeHtml(src)}" alt="Landing Spot" class="w-full h-full object-contain" />
+          </div>
+        `;
+      } else if (tabIdx === 3) {
+        stepLabel.textContent = 'Step 04 — Full Video Demonstration';
+        stepDesc.textContent = item.videoUrl
+          ? `Full execution clip (${item.throwType || 'Standard Throw'}).`
+          : 'No video clip attached to this lineup yet.';
+        container.innerHTML = buildVideoEmbedHtml(item.videoUrl);
+      }
+    }
+
+    function prevDetailTab() {
+      const next = (currentDetailTab + 3) % 4;
+      switchDetailTab(next);
+    }
+
+    function nextDetailTab() {
+      const next = (currentDetailTab + 1) % 4;
+      switchDetailTab(next);
+    }
+
+    function buildVideoEmbedHtml(url) {
+      const clean = (url || '').trim();
+      if (!clean) {
+        return `<div class="text-slate-400 text-sm font-medium p-6 text-center">No tutorial video uploaded for this lineup.</div>`;
+      }
+      // YouTube
+      const ytMatch = clean.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      // Streamable
+      const stMatch = clean.match(/streamable\.com\/(?:e\/)?([A-Za-z0-9]+)/);
+      if (stMatch) {
+        return `<iframe class="w-full h-full" src="https://streamable.com/e/${stMatch[1]}?autoplay=1" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+      // Direct MP4 / WebM / GitHub raw video
+      return `<video src="${escapeHtml(clean)}" controls autoplay loop playsinline class="w-full h-full object-contain bg-black"></video>`;
+    }
+
+    // 2.5x Loupe Magnifier Helpers
+    function updateZoomLabel() {
+      const lbl = document.getElementById('detail-zoom-label');
+      if (lbl) lbl.textContent = isDetailZoomed ? 'Zoom 2.5x ACTIVE' : 'Zoom 1x (Click Img)';
+    }
+
+    function toggleDetailZoom() {
+      isDetailZoomed = !isDetailZoomed;
+      updateZoomLabel();
+      document.querySelectorAll('.zoomable-stage').forEach(stage => {
+        const img = stage.querySelector('img');
+        if (!img) return;
+        if (isDetailZoomed) {
+          stage.classList.add('is-zoomed');
+          img.style.transformOrigin = '50% 50%';
+          img.style.transform = 'scale(2.5)';
+        } else {
+          stage.classList.remove('is-zoomed');
+          img.style.transform = 'scale(1)';
+        }
+      });
+    }
+
+    function handleStageZoomClick(event, stage) {
+      isDetailZoomed = !isDetailZoomed;
+      updateZoomLabel();
+      const img = stage.querySelector('img');
+      if (!img) return;
+      if (isDetailZoomed) {
+        stage.classList.add('is-zoomed');
+        handleStageZoomMove(event, stage);
+      } else {
+        stage.classList.remove('is-zoomed');
+        img.style.transform = 'scale(1)';
+      }
+    }
+
+    function handleStageZoomMove(event, stage) {
+      if (!isDetailZoomed) return;
+      const img = stage.querySelector('img');
+      if (!img) return;
+      const rect = stage.getBoundingClientRect();
+      const xPct = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+      img.style.transformOrigin = `${xPct}% ${yPct}%`;
+      img.style.transform = 'scale(2.5)';
+    }
+
+    function resetStageZoom(stage) {
+      if (!isDetailZoomed) return;
+      const img = stage.querySelector('img');
+      if (img) img.style.transformOrigin = '50% 50%';
+    }
+
+    // =========================================================================
+    // 8. ADD / EDIT / DELETE LINEUP FORM + GITHUB MEDIA HOSTING
+    // =========================================================================
+    function openFormModal(editId = null) {
+      if (!isOwner) return;
+      const form = document.getElementById('lineup-form');
+      form.reset();
+      resetDeleteButtonArm();
+
+      const imgStatus = document.getElementById('gh-image-upload-status');
+      const vidStatus = document.getElementById('gh-video-upload-status');
+      imgStatus?.classList.add('hidden');
+      vidStatus?.classList.add('hidden');
+
+      populateDropdowns();
+
+      const delBtn = document.getElementById('btn-delete-lineup');
+      if (editId) {
+        const item = lineups.find(l => l.id === editId);
+        if (!item) return;
+        document.getElementById('form-modal-title').textContent = 'Edit Tactical Lineup';
+        document.getElementById('form-id').value = item.id;
+        document.getElementById('form-map').value = item.map;
+        document.getElementById('form-side').value = item.side;
+        document.getElementById('form-site').value = item.site;
+        renderFormAgentGrid(item.agent);
+        document.getElementById('form-title').value = item.title || '';
+        document.getElementById('form-stand').value = item.standDesc || '';
+        document.getElementById('form-stand-img').value = item.standImg || '';
+        document.getElementById('form-hud').value = item.hudDesc || '';
+        document.getElementById('form-hud-img').value = item.hudImg || '';
+        document.getElementById('form-throw').value = item.throwType || 'Standing Left Click';
+        document.getElementById('form-land').value = item.landDesc || '';
+        document.getElementById('form-land-img').value = item.landImg || '';
+        document.getElementById('form-video-url').value = item.videoUrl || '';
+        delBtn?.classList.remove('hidden');
+      } else {
+        document.getElementById('form-modal-title').textContent = 'Add New Tactical Lineup';
+        document.getElementById('form-id').value = '';
+        if (selectedMap !== 'ALL') {
+          document.getElementById('form-map').value = selectedMap;
+        }
+        renderFormAgentGrid('Sova');
+        delBtn?.classList.add('hidden');
+      }
+
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      resetDeleteButtonArm();
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    function resetDeleteButtonArm() {
+      deleteLineupArmed = false;
+      clearTimeout(deleteArmTimer);
+      const btn = document.getElementById('btn-delete-lineup');
+      if (btn) {
+        btn.textContent = 'Delete Lineup';
+        btn.className = 'hidden px-4 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/60 text-xs font-bold uppercase tracking-wider transition cursor-pointer';
+        if (document.getElementById('form-id')?.value) {
+          btn.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function handleDeleteLineupClick() {
+      const btn = document.getElementById('btn-delete-lineup');
+      if (!deleteLineupArmed) {
+        deleteLineupArmed = true;
+        if (btn) {
+          btn.textContent = '⚠️ Click Again to Confirm Delete';
+          btn.className = 'px-4 py-2 rounded-xl bg-valRed hover:bg-valRedDark text-white border border-red-400 text-xs font-bold uppercase tracking-wider shadow-lg shadow-valRed/30 animate-pulse transition cursor-pointer';
+        }
+        clearTimeout(deleteArmTimer);
+        deleteArmTimer = setTimeout(() => {
+          resetDeleteButtonArm();
+        }, 4000);
+        return;
+      }
+
+      resetDeleteButtonArm();
+      await deleteCurrentLineup();
+    }
+
+    // Helper: Upload a compressed JPEG DataURL directly to GitHub images/ folder
+    async function uploadDataUrlImageToGithub(dataUrl, stepLabel = 'shot') {
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        return { uploadedToGithub: false, url: dataUrl };
+      }
+
+      const rawTitle = (document.getElementById('form-title')?.value || 'lineup').trim();
+      const slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'lineup';
+      const fileName = `${slug}-${stepLabel}_${Date.now()}.jpg`;
+      const repoPath = `images/${fileName}`;
+      const base64Content = dataUrl.split(',')[1];
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/contents/${repoPath}`;
+      const response = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Upload ${stepLabel} screenshot ${fileName}`,
+          content: base64Content
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${response.status}`);
+      }
+
+      const rawUrl = `https://raw.githubusercontent.com/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/main/${repoPath}`;
+      return { uploadedToGithub: true, url: rawUrl };
+    }
+
+    // Helper: Delete a GitHub-hosted file (images/ or videos/) if URL belongs to this repo
+    async function deleteGithubFileByRawUrl(rawUrl) {
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token || !rawUrl) return;
+      const prefix = `https://raw.githubusercontent.com/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/main/`;
+      if (!rawUrl.startsWith(prefix)) return;
+
+      const repoPath = decodeURIComponent(rawUrl.slice(prefix.length));
+      const apiUrl = `https://api.github.com/repos/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/contents/${repoPath}`;
+
+      try {
+        const getRes = await fetch(apiUrl, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!getRes.ok) return;
+        const meta = await getRes.json();
+        if (!meta.sha) return;
+
+        await fetch(apiUrl, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Delete media ${repoPath}`,
+            sha: meta.sha
+          })
+        });
+      } catch (e) {
+        console.warn('GitHub media cleanup skipped:', e);
+      }
+    }
+
+    async function handleGithubVideoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('gh-video-upload-status');
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        if (statusEl) {
+          statusEl.classList.remove('hidden', 'text-valTeal');
+          statusEl.classList.add('text-valRed');
+          statusEl.textContent = 'Please add your GitHub Token inside "Site & Maps" first!';
+        }
+        event.target.value = '';
+        return;
+      }
+
+      if (file.size > 45 * 1024 * 1024) {
+        showToast('Video file is over 45 MB. Please trim or compress it first.');
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        if (statusEl) {
+          statusEl.classList.remove('hidden', 'text-valRed', 'text-valTeal');
+          statusEl.classList.add('text-amber-400');
+          statusEl.textContent = `Uploading ${file.name} to GitHub videos/...`;
+        }
+
+        const base64Content = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const rawTitle = (document.getElementById('form-title')?.value || 'lineup').trim();
+        const slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'clip';
+        const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+        const fileName = `${slug}_${Date.now()}.${ext}`;
+        const repoPath = `videos/${fileName}`;
+
+        const apiUrl = `https://api.github.com/repos/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/contents/${repoPath}`;
+        const response = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Upload Lineup clip ${fileName}`,
+            content: base64Content
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${response.status}`);
+        }
+
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_VIDEO_OWNER}/${GITHUB_VIDEO_REPO}/main/${repoPath}`;
+        document.getElementById('form-video-url').value = rawUrl;
+
+        if (statusEl) {
+          statusEl.classList.remove('text-amber-400', 'text-valRed');
+          statusEl.classList.add('text-valTeal');
+          statusEl.textContent = `✓ Video hosted on GitHub: ${fileName}`;
+        }
+        showToast('Video uploaded to GitHub!');
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove('text-amber-400', 'text-valTeal');
+          statusEl.classList.add('text-valRed');
+          statusEl.textContent = `Video upload failed: ${err.message}`;
+        }
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function clearVideoUrlInput() {
+      document.getElementById('form-video-url').value = '';
+      document.getElementById('gh-video-upload-status')?.classList.add('hidden');
+    }
+
+    async function saveLineupForm(e) {
+      e.preventDefault();
+      if (!isOwner) return;
+
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      const standImgVal = document.getElementById('form-stand-img').value.trim();
+      const hudImgVal = document.getElementById('form-hud-img').value.trim();
+      const landImgVal = document.getElementById('form-land-img').value.trim();
+
+      if (!token && [standImgVal, hudImgVal, landImgVal].some(v => v.startsWith('data:image/'))) {
+        showToast('Enter your GitHub Token in "Site & Maps" before saving uploaded images!');
+        return;
+      }
+
+      const editId = document.getElementById('form-id').value.trim();
+      const siteVal = document.getElementById('form-site').value;
+      const throwVal = document.getElementById('form-throw').value;
+      const rawLand = document.getElementById('form-land').value.trim();
+
+      const lineupObj = {
+        id: editId || `lineup_${Date.now()}`,
+        map: document.getElementById('form-map').value,
+        side: document.getElementById('form-side').value,
+        site: siteVal,
+        agent: document.getElementById('form-agent').value,
+        title: document.getElementById('form-title').value.trim(),
+        standDesc: document.getElementById('form-stand').value.trim(),
+        standImg: standImgVal,
+        hudDesc: document.getElementById('form-hud').value.trim(),
+        hudImg: hudImgVal,
+        throwType: throwVal,
+        landDesc: rawLand || `Lands on ${siteVal} (${throwVal}).`,
+        landImg: landImgVal,
+        videoUrl: document.getElementById('form-video-url').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (editId) {
+        const idx = lineups.findIndex(l => l.id === editId);
+        if (idx !== -1) lineups[idx] = lineupObj;
+        else lineups.unshift(lineupObj);
+      } else {
+        lineups.unshift(lineupObj);
+      }
+
+      closeFormModal();
+      applyFilters();
+      await syncLineupsBundleToCloud();
+      showToast(editId ? 'Lineup updated!' : 'New lineup saved!');
+    }
+
+    async function deleteCurrentLineup() {
+      if (!isOwner) return;
+      const editId = document.getElementById('form-id').value.trim();
+      if (!editId) return;
+
+      const target = lineups.find(l => l.id === editId);
+      lineups = lineups.filter(l => l.id !== editId);
+      closeFormModal();
+      applyFilters();
+      await syncLineupsBundleToCloud();
+      showToast('Lineup deleted.');
+
+      if (target) {
+        await Promise.all([
+          deleteGithubFileByRawUrl(target.standImg),
+          deleteGithubFileByRawUrl(target.hudImg),
+          deleteGithubFileByRawUrl(target.landImg),
+          deleteGithubFileByRawUrl(target.videoUrl)
+        ]);
+      }
+    }
+
+    // =========================================================================
+    // 9. IMAGE UPLOAD + SCREENSHOT DRAWING ANNOTATOR
+    // =========================================================================
+    function handleImageUpload(event, targetInputId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const token = (localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '').trim();
+      if (!token) {
+        const statusEl = document.getElementById('gh-image-upload-status');
+        if (statusEl) {
+          statusEl.classList.remove('hidden', 'text-amber-400', 'text-valTeal');
+          statusEl.classList.add('text-valRed');
+          statusEl.textContent = '⚠️ Image upload blocked: Please enter your GitHub Token in "Site & Maps" first!';
+        }
+        showToast('Please enter your GitHub Token in "Site & Maps" before uploading images!');
+        event.target.value = '';
+        return;
+      }
+
+      const labelMap = {
+        'form-stand-img': 'stand',
+        'form-hud-img': 'hud',
+        'form-land-img': 'land',
+        'settings-custom-icon': 'logo'
+      };
+      const stepLabel = labelMap[targetInputId] || 'shot';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxWidth = 1280;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+          document.getElementById(targetInputId).value = compressedDataUrl;
+
+          if (targetInputId.startsWith('form-')) {
+            openAnnotatorModal(targetInputId, true);
+          } else {
+            try {
+              const res = await uploadDataUrlImageToGithub(compressedDataUrl, stepLabel);
+              if (res.uploadedToGithub) {
+                document.getElementById(targetInputId).value = res.url;
+                showToast('Custom logo uploaded to GitHub!');
+              }
+            } catch (err) {
+              console.warn('Logo GitHub upload failed:', err);
+            }
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    let annotatorState = {
+      targetInputId: null,
+      baseImage: null,
+      tool: 'circle',
+      color: '#FF4655',
+      strokes: [],
+      currentStroke: null,
+      isDrawing: false,
+      pendingFreshUpload: false
+    };
+
+    function openAnnotatorModal(targetInputId, isFreshUpload = false) {
+      const inputEl = document.getElementById(targetInputId);
+      const src = inputEl ? inputEl.value.trim() : '';
+      if (!src) {
+        showToast('Upload or paste a screenshot first before drawing');
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        annotatorState.targetInputId = targetInputId;
+        annotatorState.baseImage = img;
+        annotatorState.strokes = [];
+        annotatorState.currentStroke = null;
+        annotatorState.isDrawing = false;
+        annotatorState.pendingFreshUpload = isFreshUpload;
+
+        const canvas = document.getElementById('annotator-canvas');
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+
+        setAnnotatorTool('circle');
+        setAnnotatorColor('#FF4655');
+        redrawAnnotatorCanvas();
+        document.getElementById('annotator-modal').classList.remove('hidden');
+      };
+      img.onerror = () => {
+        showToast('Could not load image into editor (try uploading the image file directly)');
+      };
+      img.src = src;
+    }
+
+    async function closeAnnotatorModal() {
+      const targetId = annotatorState.targetInputId;
+      const shouldUploadOriginal = annotatorState.pendingFreshUpload && targetId;
+      document.getElementById('annotator-modal').classList.add('hidden');
+      annotatorState.baseImage = null;
+      annotatorState.strokes = [];
+      annotatorState.currentStroke = null;
+      annotatorState.pendingFreshUpload = false;
+
+      if (shouldUploadOriginal) {
+        const currentVal = document.getElementById(targetId)?.value.trim() || '';
+        if (currentVal.startsWith('data:image/')) {
+          const statusEl = document.getElementById('gh-image-upload-status');
+          const labelMap = { 'form-stand-img': 'stand', 'form-hud-img': 'hud', 'form-land-img': 'land' };
+          const stepLabel = labelMap[targetId] || 'shot';
+          try {
+            if (statusEl) {
+              statusEl.classList.remove('hidden', 'text-valRed', 'text-valTeal');
+              statusEl.classList.add('text-amber-400');
+              statusEl.textContent = `Uploading ${stepLabel} screenshot to GitHub images/...`;
+            }
+            const res = await uploadDataUrlImageToGithub(currentVal, stepLabel);
+            if (res.uploadedToGithub) {
+              document.getElementById(targetId).value = res.url;
+              if (statusEl) {
+                statusEl.classList.remove('text-amber-400', 'text-valRed');
+                statusEl.classList.add('text-valTeal');
+                statusEl.textContent = `✓ ${stepLabel.toUpperCase()} image hosted on GitHub (1 clean file)!`;
+              }
+            } else if (statusEl) {
+              statusEl.classList.remove('text-amber-400');
+              statusEl.classList.add('text-slate-400');
+              statusEl.textContent = 'Tip: Add your GitHub Token in "Site & Maps" to auto-host screenshots on GitHub.';
+            }
+          } catch (err) {
+            if (statusEl) {
+              statusEl.classList.remove('text-amber-400');
+              statusEl.classList.add('text-valRed');
+              statusEl.textContent = `GitHub image upload warning: ${err.message}`;
+            }
+          }
+        }
+      }
+    }
+
+    function setAnnotatorTool(tool) {
+      annotatorState.tool = tool;
+      document.querySelectorAll('.annotator-tool-btn').forEach(btn => {
+        if (btn.dataset.tool === tool) {
+          btn.className = 'annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valRed bg-valRed/20 text-white transition cursor-pointer';
+        } else {
+          btn.className = 'annotator-tool-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border border-valBorder bg-valDark text-slate-300 hover:text-white transition cursor-pointer';
+        }
+      });
+      const textBar = document.getElementById('annotator-text-bar');
+      if (tool === 'text') textBar?.classList.remove('hidden');
+      else textBar?.classList.add('hidden');
+    }
+
+    function setAnnotatorColor(color) {
+      annotatorState.color = color;
+      document.querySelectorAll('.annotator-color-btn').forEach(btn => {
+        if (btn.dataset.color === color) {
+          btn.classList.add('ring-2', 'ring-white');
+          btn.classList.remove('opacity-70');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white');
+          btn.classList.add('opacity-70');
+        }
+      });
+    }
+
+    function undoAnnotatorStroke() {
+      annotatorState.strokes.pop();
+      redrawAnnotatorCanvas();
+    }
+
+    function clearAnnotatorStrokes() {
+      annotatorState.strokes = [];
+      annotatorState.currentStroke = null;
+      redrawAnnotatorCanvas();
+    }
+
+    function getCanvasCoords(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function initAnnotatorEvents() {
+      const canvas = document.getElementById('annotator-canvas');
+      if (!canvas) return;
+
+      const onDown = (e) => {
+        if (!annotatorState.baseImage) return;
+        e.preventDefault();
+        const pos = getCanvasCoords(e, canvas);
+
+        if (annotatorState.tool === 'text') {
+          const txt = (document.getElementById('annotator-label-text')?.value || 'Aim Here').trim();
+          if (txt) {
+            annotatorState.strokes.push({
+              tool: 'text',
+              color: annotatorState.color,
+              x: pos.x,
+              y: pos.y,
+              text: txt
+            });
+            redrawAnnotatorCanvas();
+          }
+          return;
+        }
+
+        annotatorState.isDrawing = true;
+        annotatorState.currentStroke = {
+          tool: annotatorState.tool,
+          color: annotatorState.color,
+          startX: pos.x,
+          startY: pos.y,
+          endX: pos.x,
+          endY: pos.y,
+          points: [pos]
+        };
+      };
+
+      const onMove = (e) => {
+        if (!annotatorState.isDrawing || !annotatorState.currentStroke) return;
+        e.preventDefault();
+        const pos = getCanvasCoords(e, canvas);
+        annotatorState.currentStroke.endX = pos.x;
+        annotatorState.currentStroke.endY = pos.y;
+        if (annotatorState.currentStroke.tool === 'pen') {
+          annotatorState.currentStroke.points.push(pos);
+        }
+        redrawAnnotatorCanvas();
+      };
+
+      const onUp = () => {
+        if (!annotatorState.isDrawing || !annotatorState.currentStroke) return;
+        annotatorState.isDrawing = false;
+        annotatorState.strokes.push(annotatorState.currentStroke);
+        annotatorState.currentStroke = null;
+        redrawAnnotatorCanvas();
+      };
+
+      canvas.addEventListener('mousedown', onDown);
+      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function renderSingleStroke(ctx, stroke, scaleFactor) {
+      ctx.save();
+      ctx.strokeStyle = stroke.color;
+      ctx.fillStyle = stroke.color;
+      ctx.lineWidth = Math.max(3, Math.round(4 * scaleFactor));
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (stroke.tool === 'circle') {
+        const dx = stroke.endX - stroke.startX;
+        const dy = stroke.endY - stroke.startY;
+        const radius = Math.hypot(dx, dy);
+        ctx.beginPath();
+        ctx.arc(stroke.startX, stroke.startY, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (stroke.tool === 'arrow') {
+        const headLen = Math.max(14, 18 * scaleFactor);
+        const angle = Math.atan2(stroke.endY - stroke.startY, stroke.endX - stroke.startX);
+        ctx.beginPath();
+        ctx.moveTo(stroke.startX, stroke.startY);
+        ctx.lineTo(stroke.endX, stroke.endY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(stroke.endX, stroke.endY);
+        ctx.lineTo(stroke.endX - headLen * Math.cos(angle - Math.PI / 6), stroke.endY - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(stroke.endX - headLen * Math.cos(angle + Math.PI / 6), stroke.endY - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      } else if (stroke.tool === 'pen') {
+        if (stroke.points && stroke.points.length > 0) {
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        }
+      } else if (stroke.tool === 'text') {
+        const fontSize = Math.max(16, Math.round(22 * scaleFactor));
+        ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+        const metrics = ctx.measureText(stroke.text);
+        const padX = 10 * scaleFactor;
+        const padY = 6 * scaleFactor;
+        const boxW = metrics.width + padX * 2;
+        const boxH = fontSize + padY * 2;
+
+        ctx.fillStyle = 'rgba(15, 25, 35, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(stroke.x - padX, stroke.y - fontSize - padY / 2, boxW, boxH, 8 * scaleFactor);
+        ctx.fill();
+
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = Math.max(2, 2.5 * scaleFactor);
+        ctx.stroke();
+
+        ctx.fillStyle = stroke.color;
+        ctx.fillText(stroke.text, stroke.x, stroke.y);
+      }
+
+      ctx.restore();
+    }
+
+    function redrawAnnotatorCanvas() {
+      const canvas = document.getElementById('annotator-canvas');
+      if (!canvas || !annotatorState.baseImage) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(annotatorState.baseImage, 0, 0, canvas.width, canvas.height);
+
+      const scaleFactor = Math.max(0.75, canvas.width / 1280);
+      annotatorState.strokes.forEach(s => renderSingleStroke(ctx, s, scaleFactor));
+      if (annotatorState.currentStroke) {
+        renderSingleStroke(ctx, annotatorState.currentStroke, scaleFactor);
+      }
+    }
+
+    async function applyAnnotatorChanges() {
+      const canvas = document.getElementById('annotator-canvas');
+      const targetId = annotatorState.targetInputId;
+      if (!canvas || !targetId) return;
+
+      const annotatedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById(targetId).value = annotatedDataUrl;
+
+      annotatorState.pendingFreshUpload = false;
+      document.getElementById('annotator-modal').classList.add('hidden');
+      annotatorState.baseImage = null;
+      annotatorState.strokes = [];
+      annotatorState.currentStroke = null;
+
+      const statusEl = document.getElementById('gh-image-upload-status');
+      const labelMap = { 'form-stand-img': 'stand', 'form-hud-img': 'hud', 'form-land-img': 'land' };
+      const stepLabel = labelMap[targetId] || 'shot';
+
+      try {
+        if (statusEl) {
+          statusEl.classList.remove('hidden', 'text-valRed', 'text-valTeal');
+          statusEl.classList.add('text-amber-400');
+          statusEl.textContent = `Uploading annotated ${stepLabel} screenshot to GitHub images/...`;
+        }
+        const res = await uploadDataUrlImageToGithub(annotatedDataUrl, stepLabel);
+        if (res.uploadedToGithub) {
+          document.getElementById(targetId).value = res.url;
+          if (statusEl) {
+            statusEl.classList.remove('text-amber-400', 'text-valRed');
+            statusEl.classList.add('text-valTeal');
+            statusEl.textContent = `✓ Annotated ${stepLabel.toUpperCase()} image hosted on GitHub (1 clean file)!`;
+          }
+          showToast('Marked screenshot uploaded to GitHub!');
+        } else {
+          showToast('Screenshot markup applied!');
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.classList.remove('text-amber-400');
+          statusEl.classList.add('text-valRed');
+          statusEl.textContent = `GitHub image upload warning: ${err.message}`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. SITE BRANDING, MAP POOL & SETTINGS MODAL
+    // =========================================================================
+    function openSiteSettingsModal() {
+      if (!isOwner) return;
+      document.getElementById('settings-title').value = siteConfig.title || '';
+      document.getElementById('settings-act').value = siteConfig.actBadge || '';
+      document.getElementById('settings-subtitle').value = siteConfig.subtitle || '';
+      document.getElementById('settings-custom-icon').value = siteConfig.customIconUrl || '';
+      document.getElementById('settings-gh-token').value = localStorage.getItem(STORAGE_GH_TOKEN_KEY) || '';
+      document.getElementById('settings-owner-pass').value = '';
+
+      selectIconPreset(siteConfig.iconType || 'tactical');
+      renderSettingsMapList();
+      document.getElementById('site-settings-modal').classList.remove('hidden');
+    }
+
+    function closeSiteSettingsModal() {
+      document.getElementById('site-settings-modal').classList.add('hidden');
+    }
+
+    function selectIconPreset(preset) {
+      selectedIconPreset = preset;
+      document.querySelectorAll('.icon-preset-btn').forEach(btn => {
+        if (btn.dataset.preset === preset) {
+          btn.classList.add('border-valRed', 'bg-valRed/10');
+        } else {
+          btn.classList.remove('border-valRed', 'bg-valRed/10');
+        }
+      });
+    }
+
+    function renderSettingsMapList() {
+      const list = document.getElementById('settings-map-list');
+      if (!list) return;
+      list.innerHTML = (siteConfig.maps || []).map((m, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-valDark border border-valBorder">
+          <span class="text-xs font-semibold ${m.active ? 'text-white' : 'text-slate-500 line-through'} truncate">${escapeHtml(m.name)}</span>
+          <button type="button" onclick="toggleMapActiveState(${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase cursor-pointer ${m.active ? 'bg-valTeal/20 text-valTeal border border-valTeal/40' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+            ${m.active ? 'Active' : 'Out'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleMapActiveState(index) {
+      if (!siteConfig.maps[index]) return;
+      siteConfig.maps[index].active = !siteConfig.maps[index].active;
+      renderSettingsMapList();
+    }
+
+    function addNewMapToPool() {
+      const input = document.getElementById('settings-new-map');
+      const name = (input?.value || '').trim();
+      if (!name) return;
+      if (!(siteConfig.maps || []).some(m => m.name.toLowerCase() === name.toLowerCase())) {
+        siteConfig.maps.push({ name, active: true });
+        renderSettingsMapList();
+      }
+      input.value = '';
+    }
+
+    async function saveSiteSettings() {
+      if (!isOwner) return;
+      siteConfig.title = document.getElementById('settings-title').value.trim() || 'VALO LINEUPS';
+      siteConfig.actBadge = document.getElementById('settings-act').value.trim() || 'V26 ACT 6';
+      siteConfig.subtitle = document.getElementById('settings-subtitle').value.trim();
+      siteConfig.iconType = selectedIconPreset;
+      siteConfig.customIconUrl = document.getElementById('settings-custom-icon').value.trim();
+
+      const ghToken = document.getElementById('settings-gh-token').value.trim();
+      if (ghToken) {
+        localStorage.setItem(STORAGE_GH_TOKEN_KEY, ghToken);
+      } else {
+        localStorage.removeItem(STORAGE_GH_TOKEN_KEY);
+      }
+
+      const newPass = document.getElementById('settings-owner-pass').value.trim();
+
+      renderSiteHeader();
+      renderMapTabs();
+      populateDropdowns();
+      closeSiteSettingsModal();
+      const newHash = newPass ? await sha256Hex(newPass) : null;
+      await syncConfigToCloud(newHash);
+      showToast(newPass ? 'Settings & SHA-256 Owner password saved to GitHub!' : 'Site & map settings saved to GitHub!');
+    }
+
+    // =========================================================================
+    // 11. STARTUP & KEYBOARD SHORTCUTS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+      applySiteTheme(savedTheme);
+      loadLocalState();
+      renderSiteHeader();
+      renderMapTabs();
+      populateDropdowns();
+      updateOwnerUI();
+      initAnnotatorEvents();
+      initGithubSync(false);
+
+      // Close agent dropdown if clicking outside
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('agent-filter-wrapper');
+        const menu = document.getElementById('agent-filter-menu');
+        if (wrapper && menu && !wrapper.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      });
+
+      // Detail Viewer Pro Shortcuts (only active when Detail Modal is open and no higher modal is open)
+      document.addEventListener('keydown', (e) => {
+        const detailModal = document.getElementById('detail-modal');
+        const formModal = document.getElementById('form-modal');
+        const annotatorModal = document.getElementById('annotator-modal');
+        const settingsModal = document.getElementById('site-settings-modal');
+        const loginModal = document.getElementById('login-modal');
+
+        if (!detailModal || detailModal.classList.contains('hidden')) return;
+        if (!formModal?.classList.contains('hidden')) return;
+        if (!annotatorModal?.classList.contains('hidden')) return;
+        if (!settingsModal?.classList.contains('hidden')) return;
+        if (!loginModal?.classList.contains('hidden')) return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+        if (e.key === 'Escape') closeDetailModal();
+        else if (e.key === '1') switchDetailTab(0);
+        else if (e.key === '2') switchDetailTab(1);
+        else if (e.key === '3') switchDetailTab(2);
+        else if (e.key === '4') switchDetailTab(3);
+        else if (e.key.toLowerCase() === 's') toggleSplitView();
+        else if (e.key.toLowerCase() === 'z') toggleDetailZoom();
+        else if (e.key === 'ArrowLeft') prevDetailTab();
+        else if (e.key === 'ArrowRight') nextDetailTab();
+      });
+    });
+  </script>
+</body>
+</html>
