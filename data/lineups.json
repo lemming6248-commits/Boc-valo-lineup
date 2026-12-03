@@ -1,6 +1,24 @@
 {
-  "updatedAt": 1796302507871,
+  "updatedAt": 1796302807319,
   "lineups": [
+    {
+      "id": "lineup_1796302807318",
+      "map": "Abyss",
+      "side": "Attack",
+      "site": "A Site",
+      "utilityType": "Molly",
+      "agent": "Vyse",
+      "title": "B Tower",
+      "standDesc": "B Lobby",
+      "standImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-tower_stand_1796302742109.jpg",
+      "hudDesc": "",
+      "hudImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-tower_hud_1796302775384.jpg",
+      "throwType": "Standing Left Click",
+      "landDesc": "Lands on A Site (Standing Left Click).",
+      "landImg": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/images/b-tower_land_1796302787574.jpg",
+      "videoUrl": "https://raw.githubusercontent.com/lemming6248-commits/Boc-valo-lineup/main/videos/b-tower_1796302797634.mp4",
+      "updatedAt": 1796302807318
+    },
     {
       "id": "lineup_1796302507870",
       "map": "Abyss",
