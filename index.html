@@ -243,7 +243,7 @@
       pointer-events: none;
     }
 
-    /* 60 FPS (0.28s) Smooth Pull-Out Dropdown Animation for Agent & Target Site */
+    /* 60 FPS (0.28s) Smooth Pull-Out Dropdown Animation for Agent, Site & Utility */
     .pullout-menu {
       transform-origin: top center;
       opacity: 0;
@@ -335,99 +335,150 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3.5">
 
-    <!-- Filter & Search Bar -->
-    <section id="main-filter-section" class="bg-valCard border border-valBorder rounded-2xl p-4 shadow-xl space-y-4 transition-all">
+    <!-- Compact Filter & Search Bar (~50% Smaller Footprint) -->
+    <section id="main-filter-section" class="bg-valCard border border-valBorder rounded-xl p-2.5 shadow-lg space-y-2 transition-all">
       <!-- Map Pool Tabs -->
-      <div class="flex items-center justify-between gap-2 border-b border-valBorder pb-3">
-        <div class="flex-1 min-w-0 overflow-x-auto no-scrollbar py-0.5">
-          <div id="map-filter-tabs" class="relative inline-flex md:flex items-center gap-1.5 md:flex-wrap">
+      <div class="flex items-center justify-between gap-2 border-b border-valBorder/80 pb-2">
+        <div class="flex-1 min-w-0 overflow-x-auto no-scrollbar">
+          <div id="map-filter-tabs" class="relative inline-flex items-center gap-1 flex-nowrap md:flex-wrap">
             <!-- Populated dynamically by JS with gliding 60 FPS active pill -->
           </div>
         </div>
-        <button id="btn-toggle-out-maps" onclick="toggleShowOutMaps()" class="text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-valDark/70 border border-valBorder transition cursor-pointer shrink-0">
-          <span class="hidden sm:inline">Show Out-of-Pool Maps</span>
+        <button id="btn-toggle-out-maps" onclick="toggleShowOutMaps()" class="text-[10px] font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-md bg-valDark/70 border border-valBorder transition cursor-pointer shrink-0">
+          <span class="hidden sm:inline">Out-of-Pool Maps</span>
           <span class="sm:hidden">Out Maps</span>
         </button>
       </div>
 
-      <!-- Secondary Filters: Agent, Side, Site, Search -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+      <!-- Compact Single-Row Secondary Filters: Agent, Site, Target Site, Utility, Search -->
+      <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
         <!-- Agent Visual Selector -->
-        <div class="lg:col-span-4 relative" id="agent-filter-wrapper">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Agent</label>
-          <button type="button" onclick="toggleAgentFilterMenu()" id="agent-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-xl px-3 py-1.5 text-sm text-white flex items-center justify-between gap-2 transition cursor-pointer">
-            <span class="flex items-center gap-2.5 truncate">
-              <span id="agent-filter-trigger-icon" class="w-6 h-6 rounded-lg bg-valCard border border-valBorder flex items-center justify-center text-[11px] font-bold text-valRed shrink-0 overflow-hidden">ALL</span>
+        <div class="col-span-1 md:col-span-3 relative" id="agent-filter-wrapper">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Agent</label>
+          <button type="button" onclick="toggleAgentFilterMenu()" id="agent-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
+            <span class="flex items-center gap-1.5 truncate">
+              <span id="agent-filter-trigger-icon" class="w-4 h-4 rounded bg-valCard border border-valBorder flex items-center justify-center text-[8px] font-bold text-valRed shrink-0 overflow-hidden">ALL</span>
               <span id="agent-filter-trigger-label" class="font-semibold truncate">All Agents</span>
             </span>
-            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </button>
           <input type="hidden" id="filter-agent" value="ALL" />
 
           <!-- Agent Icon Dropdown Grid (Grouped by Role Class) -->
-          <div id="agent-filter-menu" class="pullout-menu absolute left-0 sm:w-[440px] w-full mt-1.5 z-40 bg-valCard border border-valBorder rounded-2xl p-3.5 shadow-2xl max-h-[420px] overflow-y-auto space-y-3">
-            <div id="agent-filter-grid" class="space-y-3">
+          <div id="agent-filter-menu" class="pullout-menu absolute left-0 sm:w-[420px] w-[290px] mt-1 z-40 bg-valCard border border-valBorder rounded-xl p-3 shadow-2xl max-h-[380px] overflow-y-auto space-y-2.5">
+            <div id="agent-filter-grid" class="space-y-2.5">
               <!-- Populated dynamically with Role-grouped Agent Icons -->
             </div>
           </div>
         </div>
 
-        <!-- Site Filter (Renamed from Side, With 60 FPS 0.3s Sliding Pill) -->
-        <div class="lg:col-span-3">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Site</label>
-          <div id="side-filter-group" class="relative grid grid-cols-3 gap-1 bg-valDark p-1 rounded-xl border border-valBorder">
-            <span id="side-sliding-pill" class="sliding-active-pill rounded-lg"></span>
-            <button type="button" onclick="setSideFilter('ALL')" id="side-btn-ALL" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-white cursor-pointer">All</button>
-            <button type="button" onclick="setSideFilter('Attack')" id="side-btn-Attack" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Attack</button>
-            <button type="button" onclick="setSideFilter('Defense')" id="side-btn-Defense" class="side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Defense</button>
+        <!-- Site Filter (Attack / Defense, With 60 FPS 0.3s Sliding Pill) -->
+        <div class="col-span-1 md:col-span-3">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Site</label>
+          <div id="side-filter-group" class="relative grid grid-cols-3 gap-0.5 bg-valDark p-0.5 rounded-lg border border-valBorder">
+            <span id="side-sliding-pill" class="sliding-active-pill rounded-md"></span>
+            <button type="button" onclick="setSideFilter('ALL')" id="side-btn-ALL" class="side-filter-btn relative z-10 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-white cursor-pointer">All</button>
+            <button type="button" onclick="setSideFilter('Attack')" id="side-btn-Attack" class="side-filter-btn relative z-10 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Attack</button>
+            <button type="button" onclick="setSideFilter('Defense')" id="side-btn-Defense" class="side-filter-btn relative z-10 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer">Defense</button>
           </div>
         </div>
 
-        <!-- Target Site Custom Selector (Matches Agent GUI Style, Text-Only) -->
-        <div class="lg:col-span-2 relative" id="site-filter-wrapper">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Target Site</label>
-          <button type="button" onclick="toggleSiteFilterMenu()" id="site-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-xl px-3 py-1.5 text-sm text-white flex items-center justify-between gap-2 transition cursor-pointer">
-            <span class="flex items-center gap-2 truncate">
-              <span id="site-filter-trigger-badge" class="w-6 h-6 rounded-lg bg-valCard border border-valBorder flex items-center justify-center text-[10px] font-bold text-valTeal shrink-0">ALL</span>
+        <!-- Target Site Custom Selector -->
+        <div class="col-span-1 md:col-span-2 relative" id="site-filter-wrapper">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Target Site</label>
+          <button type="button" onclick="toggleSiteFilterMenu()" id="site-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
+            <span class="flex items-center gap-1.5 truncate">
+              <span id="site-filter-trigger-badge" class="w-4 h-4 rounded bg-valCard border border-valBorder flex items-center justify-center text-[8px] font-bold text-valTeal shrink-0">ALL</span>
               <span id="site-filter-trigger-label" class="font-semibold truncate">All Sites</span>
             </span>
-            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </button>
           <input type="hidden" id="filter-site" value="ALL" />
 
           <!-- Target Site Dropdown Panel -->
-          <div id="site-filter-menu" class="pullout-menu absolute left-0 sm:w-56 w-full mt-1.5 z-40 bg-valCard border border-valBorder rounded-2xl p-2 shadow-2xl space-y-1">
-            <button type="button" onclick="selectFilterSite('ALL', 'All Sites', 'ALL')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valRed/20 border border-valRed text-xs font-bold text-white transition cursor-pointer" data-site="ALL">
-              <span class="w-6 h-6 rounded-lg bg-valDark border border-valBorder text-valTeal flex items-center justify-center text-[10px] font-bold shrink-0">ALL</span>
+          <div id="site-filter-menu" class="pullout-menu absolute left-0 sm:w-52 w-full mt-1 z-40 bg-valCard border border-valBorder rounded-xl p-1.5 shadow-2xl space-y-1">
+            <button type="button" onclick="selectFilterSite('ALL', 'All Sites', 'ALL')" class="site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valRed/20 border border-valRed text-[11px] font-bold text-white transition cursor-pointer" data-site="ALL">
+              <span class="w-5 h-5 rounded bg-valDark border border-valBorder text-valTeal flex items-center justify-center text-[9px] font-bold shrink-0">ALL</span>
               <span>All Sites</span>
             </button>
-            <button type="button" onclick="selectFilterSite('A Site', 'A Site', 'A')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="A Site">
-              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-valRed flex items-center justify-center text-[11px] font-bold shrink-0">A</span>
+            <button type="button" onclick="selectFilterSite('A Site', 'A Site', 'A')" class="site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-site="A Site">
+              <span class="w-5 h-5 rounded bg-valCard border border-valBorder text-valRed flex items-center justify-center text-[10px] font-bold shrink-0">A</span>
               <span>A Site</span>
             </button>
-            <button type="button" onclick="selectFilterSite('B Site', 'B Site', 'B')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="B Site">
-              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-valTeal flex items-center justify-center text-[11px] font-bold shrink-0">B</span>
+            <button type="button" onclick="selectFilterSite('B Site', 'B Site', 'B')" class="site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-site="B Site">
+              <span class="w-5 h-5 rounded bg-valCard border border-valBorder text-valTeal flex items-center justify-center text-[10px] font-bold shrink-0">B</span>
               <span>B Site</span>
             </button>
-            <button type="button" onclick="selectFilterSite('C Site', 'C Site', 'C')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="C Site">
-              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-amber-400 flex items-center justify-center text-[11px] font-bold shrink-0">C</span>
+            <button type="button" onclick="selectFilterSite('C Site', 'C Site', 'C')" class="site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-site="C Site">
+              <span class="w-5 h-5 rounded bg-valCard border border-valBorder text-amber-400 flex items-center justify-center text-[10px] font-bold shrink-0">C</span>
               <span>C Site</span>
             </button>
-            <button type="button" onclick="selectFilterSite('Mid', 'Mid', 'MID')" class="site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer" data-site="Mid">
-              <span class="w-6 h-6 rounded-lg bg-valCard border border-valBorder text-sky-400 flex items-center justify-center text-[10px] font-bold shrink-0">MID</span>
+            <button type="button" onclick="selectFilterSite('Mid', 'Mid', 'MID')" class="site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-site="Mid">
+              <span class="w-5 h-5 rounded bg-valCard border border-valBorder text-sky-400 flex items-center justify-center text-[9px] font-bold shrink-0">MID</span>
               <span>Mid</span>
             </button>
           </div>
         </div>
 
+        <!-- Utility / Ability Type Selector -->
+        <div class="col-span-1 md:col-span-2 relative" id="utility-filter-wrapper">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Utility</label>
+          <button type="button" onclick="toggleUtilityFilterMenu()" id="utility-filter-trigger" class="w-full bg-valDark border border-valBorder hover:border-valRed rounded-lg px-2 py-1 text-xs text-white flex items-center justify-between gap-1.5 transition cursor-pointer">
+            <span class="flex items-center gap-1.5 truncate">
+              <span id="utility-filter-trigger-badge" class="w-4 h-4 rounded bg-valCard border border-valBorder flex items-center justify-center text-[8px] font-bold text-amber-400 shrink-0">ALL</span>
+              <span id="utility-filter-trigger-label" class="font-semibold truncate">All Utility</span>
+            </span>
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <input type="hidden" id="filter-utility" value="ALL" />
+
+          <!-- Utility Dropdown Panel -->
+          <div id="utility-filter-menu" class="pullout-menu absolute left-0 sm:w-56 w-full mt-1 z-40 bg-valCard border border-valBorder rounded-xl p-1.5 shadow-2xl space-y-1">
+            <button type="button" onclick="selectFilterUtility('ALL', 'All Utility', 'ALL')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valRed/20 border border-valRed text-[11px] font-bold text-white transition cursor-pointer" data-utility="ALL">
+              <span class="w-5 h-5 rounded bg-valDark border border-valBorder text-amber-400 flex items-center justify-center text-[9px] font-bold shrink-0">ALL</span>
+              <span>All Utility</span>
+            </button>
+            <button type="button" onclick="selectFilterUtility('Molly', 'Molly / Damage', 'https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/abilities/ability2/displayicon.png')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-utility="Molly">
+              <span class="w-5 h-5 rounded bg-rose-500/20 border border-rose-500/40 p-0.5 flex items-center justify-center shrink-0">
+                <img src="https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/abilities/ability2/displayicon.png" alt="Raze Nade" class="w-full h-full object-contain" />
+              </span>
+              <span>Molly / Damage</span>
+            </button>
+            <button type="button" onclick="selectFilterUtility('Recon', 'Recon / Info', 'https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/abilities/ability2/displayicon.png')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-utility="Recon">
+              <span class="w-5 h-5 rounded bg-sky-500/20 border border-sky-500/40 p-0.5 flex items-center justify-center shrink-0">
+                <img src="https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/abilities/ability2/displayicon.png" alt="Sova Recon Bolt" class="w-full h-full object-contain" />
+              </span>
+              <span>Recon / Info</span>
+            </button>
+            <button type="button" onclick="selectFilterUtility('Smoke', 'Smoke / One-Way', 'https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/abilities/ability1/displayicon.png')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-utility="Smoke">
+              <span class="w-5 h-5 rounded bg-emerald-500/20 border border-emerald-500/40 p-0.5 flex items-center justify-center shrink-0">
+                <img src="https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/abilities/ability1/displayicon.png" alt="Viper Smoke" class="w-full h-full object-contain" />
+              </span>
+              <span>Smoke / One-Way</span>
+            </button>
+            <button type="button" onclick="selectFilterUtility('Flash', 'Flash / Stun', 'https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/abilities/ability1/displayicon.png')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-utility="Flash">
+              <span class="w-5 h-5 rounded bg-amber-500/20 border border-amber-500/40 p-0.5 flex items-center justify-center shrink-0">
+                <img src="https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/abilities/ability1/displayicon.png" alt="KAY/O Flash" class="w-full h-full object-contain" />
+              </span>
+              <span>Flash / Stun</span>
+            </button>
+            <button type="button" onclick="selectFilterUtility('Wall', 'Wall / Trap', 'https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/abilities/grenade/displayicon.png')" class="utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer" data-utility="Wall">
+              <span class="w-5 h-5 rounded bg-violet-500/20 border border-violet-500/40 p-0.5 flex items-center justify-center shrink-0">
+                <img src="https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/abilities/grenade/displayicon.png" alt="Cypher Trapwire" class="w-full h-full object-contain" />
+              </span>
+              <span>Wall / Trap</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Search Box -->
-        <div class="lg:col-span-3">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Search Lineup</label>
+        <div class="col-span-2 md:col-span-2">
+          <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Search</label>
           <div class="relative">
-            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search default, shock, heaven..." class="w-full bg-valDark border border-valBorder rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-valRed" />
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Default, shock..." class="w-full bg-valDark border border-valBorder rounded-lg pl-6 pr-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-valRed" />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </div>
         </div>
       </div>
@@ -502,7 +553,7 @@
 
     <button type="button" onclick="focusMobileFilterSection()" class="flex-1 py-2 rounded-xl bg-valCard border border-valBorder text-[11px] font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
       <svg class="w-4 h-4 text-valTeal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <span>Agent & Site</span>
+      <span>Filters</span>
     </button>
 
     <button type="button" id="mobile-dock-add-btn" onclick="openFormModal()" class="hidden flex-1 py-2 rounded-xl bg-valRed text-white text-[11px] font-bold items-center justify-center gap-1 shadow-md cursor-pointer">
@@ -521,15 +572,24 @@
     <div class="bg-valCard border-0 sm:border border-valBorder rounded-none sm:rounded-2xl max-w-6xl w-full min-h-screen sm:min-h-0 overflow-hidden shadow-2xl my-auto flex flex-col">
       <!-- Modal Header -->
       <div class="px-4 sm:px-5 py-3.5 bg-valDark border-b border-valBorder flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap min-w-0">
           <span id="detail-side-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed/20 text-valRed border border-valRed/40">Attack</span>
           <span id="detail-map-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-200 border border-slate-700">Haven</span>
           <span id="detail-site-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valTeal/15 text-valTeal border border-valTeal/30">A Site</span>
-          <h3 id="detail-title" class="font-display text-lg sm:text-2xl font-bold text-white uppercase tracking-wide">Lineup Title</h3>
+          <span id="detail-utility-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">Molly</span>
+          <h3 id="detail-title" class="font-display text-lg sm:text-2xl font-bold text-white uppercase tracking-wide truncate">Lineup Title</h3>
         </div>
-        <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder transition cursor-pointer" title="Close (Esc)">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Shareable Direct Link Button -->
+          <button type="button" id="btn-copy-share-link" onclick="copyCurrentLineupShareLink()" class="px-3 py-2 rounded-xl bg-valCard hover:bg-valCardHover text-valTeal border border-valTeal/40 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" title="Copy direct shareable URL for Discord / teammates">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            <span id="copy-share-link-label">Copy Link</span>
+          </button>
+
+          <button type="button" onclick="closeDetailModal()" class="p-2 rounded-xl bg-valCard hover:bg-valCardHover text-slate-400 hover:text-white border border-valBorder transition cursor-pointer" title="Close (Esc)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Agent, Throw Meta & Pro Controls Sub-bar -->
@@ -662,7 +722,7 @@
         <input type="hidden" id="form-id" />
 
         <!-- Top Metadata Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Map *</label>
             <select id="form-map" required class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none"></select>
@@ -681,6 +741,16 @@
               <option value="B Site">B Site</option>
               <option value="C Site">C Site</option>
               <option value="Mid">Mid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Utility Type *</label>
+            <select id="form-utility" required class="w-full bg-valDark border border-valBorder rounded-xl px-3 py-2 text-sm text-white focus:border-valRed focus:outline-none">
+              <option value="Molly">Molly / Damage (Raze Nade)</option>
+              <option value="Recon">Recon / Info (Sova Dart)</option>
+              <option value="Smoke">Smoke / One-Way (Viper Orb)</option>
+              <option value="Flash">Flash / Stun (KAY/O Flash)</option>
+              <option value="Wall">Wall / Trap (Cypher Trip)</option>
             </select>
           </div>
         </div>
@@ -1046,6 +1116,39 @@
     const GITHUB_LINEUPS_PATH = 'data/lineups.json';
     const GITHUB_CONFIG_PATH = 'data/config.json';
 
+    const UTILITY_TYPES = {
+      Molly: {
+        label: 'Molly / Damage',
+        short: 'Molly',
+        iconUrl: 'https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/abilities/ability2/displayicon.png',
+        badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/35'
+      },
+      Recon: {
+        label: 'Recon / Info',
+        short: 'Recon',
+        iconUrl: 'https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/abilities/ability2/displayicon.png',
+        badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/35'
+      },
+      Smoke: {
+        label: 'Smoke / One-Way',
+        short: 'Smoke',
+        iconUrl: 'https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/abilities/ability1/displayicon.png',
+        badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35'
+      },
+      Flash: {
+        label: 'Flash / Stun',
+        short: 'Flash',
+        iconUrl: 'https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/abilities/ability1/displayicon.png',
+        badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/35'
+      },
+      Wall: {
+        label: 'Wall / Trap',
+        short: 'Wall',
+        iconUrl: 'https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/abilities/grenade/displayicon.png',
+        badgeClass: 'bg-violet-500/15 text-violet-400 border-violet-500/35'
+      }
+    };
+
     const VALORANT_AGENTS = [
       // Initiators
       { name: 'Breach', role: 'Initiator', uuid: '5f8d3a7f-467b-97f3-062c-13acf203c006' },
@@ -1116,6 +1219,7 @@
         map: 'Haven',
         side: 'Attack',
         site: 'A Site',
+        utilityType: 'Molly',
         agent: 'Sova',
         title: 'A Default Box Double Shock Dart (Post-Plant)',
         throwType: '2 Charges • 1 Bounce',
@@ -1133,6 +1237,7 @@
         map: 'Bind',
         side: 'Attack',
         site: 'B Site',
+        utilityType: 'Molly',
         agent: 'Viper',
         title: 'B Backside Default Snake Bite from B Long Fountain',
         throwType: 'Standing Left Click',
@@ -1166,10 +1271,74 @@
     let deleteLineupArmed = false;
     let deleteArmTimer = null;
     let currentTheme = 'dark';
+    let pendingDeepLinkLineupId = null;
 
     // =========================================================================
-    // 3. HELPERS, THEME SWITCHER, SHA-256 & UTF-8 BASE64
+    // 3. HELPERS, UTILITY INFERENCE, SHARE LINKS & THEME SWITCHER
     // =========================================================================
+    function resolveLineupUtility(item) {
+      if (item && item.utilityType && UTILITY_TYPES[item.utilityType]) {
+        return item.utilityType;
+      }
+      const text = `${item?.title || ''} ${item?.throwType || ''} ${item?.landDesc || ''}`.toLowerCase();
+      if (/(recon|dart|reveal|scan|eye|haunt|info|drone|camera|cam|arrow)/.test(text) && !/shock/.test(text)) return 'Recon';
+      if (/(smoke|orb|one[- ]?way|cloud|nebula|dome|brim)/.test(text)) return 'Smoke';
+      if (/(flash|blind|stun|concuss|dizzy|paranoia|leer|fault)/.test(text)) return 'Flash';
+      if (/(wall|trap|trip|cage|alarmbot|turret|net|barrier|slow)/.test(text)) return 'Wall';
+      return 'Molly';
+    }
+
+    function updateUrlLineupParam(lineupId) {
+      try {
+        const url = new URL(window.location.href);
+        if (lineupId) {
+          url.searchParams.set('lineup', lineupId);
+        } else {
+          url.searchParams.delete('lineup');
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {
+        // Ignore history state errors on file:// origins
+      }
+    }
+
+    async function copyCurrentLineupShareLink() {
+      if (!currentDetailLineup) return;
+      const shareUrlObj = new URL(window.location.href);
+      shareUrlObj.searchParams.set('lineup', currentDetailLineup.id);
+      const shareUrl = shareUrlObj.toString();
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (e) {
+        const tmp = document.createElement('input');
+        tmp.value = shareUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+      }
+
+      const lbl = document.getElementById('copy-share-link-label');
+      if (lbl) {
+        lbl.textContent = 'Copied!';
+        setTimeout(() => {
+          if (lbl) lbl.textContent = 'Copy Link';
+        }, 2000);
+      }
+      showToast('Direct lineup link copied to clipboard!');
+    }
+
+    function tryOpenPendingDeepLink() {
+      if (!pendingDeepLinkLineupId) return;
+      const found = lineups.find(l => l.id === pendingDeepLinkLineupId);
+      if (found) {
+        const idToOpen = pendingDeepLinkLineupId;
+        pendingDeepLinkLineupId = null;
+        openDetailModal(idToOpen);
+      }
+    }
+
     function applySiteTheme(themeName) {
       currentTheme = themeName === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', currentTheme);
@@ -1426,6 +1595,7 @@
             lineups = list;
             saveLocalLineups();
             applyFilters();
+            tryOpenPendingDeepLink();
           }
           updateSyncStatus('synced', 'GitHub Synced');
           if (forceRefresh) showToast('Synced latest lineups from GitHub!');
@@ -1614,7 +1784,7 @@
     }
 
     // =========================================================================
-    // 6. MAP TABS, CLASS-SORTED AGENT SELECTORS & FILTERING
+    // 6. MAP TABS, CLASS-SORTED AGENT SELECTORS, UTILITY FILTER & FILTERING
     // =========================================================================
     function positionSlidingPill(pillEl, targetBtn, instant = false) {
       if (!pillEl || !targetBtn) return;
@@ -1661,9 +1831,9 @@
       const prevHeight = prevPill?.style.height || '';
 
       const allBtnActive = selectedMap === 'ALL';
-      let html = `<span id="map-sliding-pill" class="sliding-active-pill rounded-xl"></span>`;
+      let html = `<span id="map-sliding-pill" class="sliding-active-pill rounded-lg"></span>`;
       html += `
-        <button type="button" data-map-tab="ALL" onclick="selectMapTab('ALL')" class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer ${allBtnActive ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
+        <button type="button" data-map-tab="ALL" onclick="selectMapTab('ALL')" class="relative z-10 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer ${allBtnActive ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
           All Maps
         </button>
       `;
@@ -1674,9 +1844,9 @@
         .sort((a, b) => a.name.localeCompare(b.name));
       mapsToShow.forEach(m => {
         const active = selectedMap === m.name;
-        const outBadge = !m.active ? `<span class="ml-1 text-[9px] opacity-60">(OUT)</span>` : '';
+        const outBadge = !m.active ? `<span class="ml-1 text-[8px] opacity-60">(OUT)</span>` : '';
         html += `
-          <button type="button" data-map-tab="${escapeHtml(m.name)}" onclick="selectMapTab('${escapeHtml(m.name)}')" class="relative z-10 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer ${active ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
+          <button type="button" data-map-tab="${escapeHtml(m.name)}" onclick="selectMapTab('${escapeHtml(m.name)}')" class="relative z-10 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer ${active ? 'text-white' : 'bg-valDark/80 text-slate-300 hover:text-white border border-valBorder'}">
             ${escapeHtml(m.name)}${outBadge}
           </button>
         `;
@@ -1709,8 +1879,8 @@
       const btn = document.getElementById('btn-toggle-out-maps');
       if (btn) {
         btn.innerHTML = showOutMaps
-          ? `<span class="hidden sm:inline">Hide Out-of-Pool Maps</span><span class="sm:hidden">Hide Out</span>`
-          : `<span class="hidden sm:inline">Show Out-of-Pool Maps</span><span class="sm:hidden">Out Maps</span>`;
+          ? `<span class="hidden sm:inline">Hide Out Maps</span><span class="sm:hidden">Hide Out</span>`
+          : `<span class="hidden sm:inline">Out-of-Pool Maps</span><span class="sm:hidden">Out Maps</span>`;
       }
       renderMapTabs(true);
       applyFilters();
@@ -1722,8 +1892,8 @@
         const btn = document.getElementById(`side-btn-${s}`);
         if (btn) {
           btn.className = s === side
-            ? 'side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-white cursor-pointer'
-            : 'side-filter-btn relative z-10 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer';
+            ? 'side-filter-btn relative z-10 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-white cursor-pointer'
+            : 'side-filter-btn relative z-10 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white cursor-pointer';
         }
       });
       updateSideSlidingPill(instant);
@@ -1732,6 +1902,7 @@
 
     function toggleAgentFilterMenu() {
       document.getElementById('site-filter-menu')?.classList.remove('is-open');
+      document.getElementById('utility-filter-menu')?.classList.remove('is-open');
       const menu = document.getElementById('agent-filter-menu');
       if (menu) menu.classList.toggle('is-open');
     }
@@ -1796,6 +1967,7 @@
 
     function toggleSiteFilterMenu() {
       document.getElementById('agent-filter-menu')?.classList.remove('is-open');
+      document.getElementById('utility-filter-menu')?.classList.remove('is-open');
       const menu = document.getElementById('site-filter-menu');
       if (menu) menu.classList.toggle('is-open');
     }
@@ -1812,11 +1984,44 @@
       document.querySelectorAll('.site-option-btn').forEach(btn => {
         const active = btn.dataset.site === siteVal;
         btn.className = active
-          ? 'site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valRed/20 border border-valRed text-xs font-bold text-white transition cursor-pointer'
-          : 'site-option-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-valDark hover:bg-valCardHover border border-valBorder text-xs font-semibold text-slate-200 transition cursor-pointer';
+          ? 'site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valRed/20 border border-valRed text-[11px] font-bold text-white transition cursor-pointer'
+          : 'site-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer';
       });
 
       document.getElementById('site-filter-menu')?.classList.remove('is-open');
+      applyFilters();
+    }
+
+    function toggleUtilityFilterMenu() {
+      document.getElementById('agent-filter-menu')?.classList.remove('is-open');
+      document.getElementById('site-filter-menu')?.classList.remove('is-open');
+      const menu = document.getElementById('utility-filter-menu');
+      if (menu) menu.classList.toggle('is-open');
+    }
+
+    function selectFilterUtility(utilVal, labelText, iconSrc) {
+      const hiddenInput = document.getElementById('filter-utility');
+      const labelEl = document.getElementById('utility-filter-trigger-label');
+      const badgeEl = document.getElementById('utility-filter-trigger-badge');
+
+      if (hiddenInput) hiddenInput.value = utilVal;
+      if (labelEl) labelEl.textContent = labelText;
+      if (badgeEl) {
+        if (iconSrc && iconSrc.startsWith('http')) {
+          badgeEl.innerHTML = `<img src="${escapeHtml(iconSrc)}" alt="${escapeHtml(utilVal)}" class="w-3.5 h-3.5 object-contain" />`;
+        } else {
+          badgeEl.textContent = iconSrc || 'ALL';
+        }
+      }
+
+      document.querySelectorAll('.utility-option-btn').forEach(btn => {
+        const active = btn.dataset.utility === utilVal;
+        btn.className = active
+          ? 'utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valRed/20 border border-valRed text-[11px] font-bold text-white transition cursor-pointer'
+          : 'utility-option-btn w-full flex items-center gap-2 px-2 py-1.5 rounded-lg bg-valDark hover:bg-valCardHover border border-valBorder text-[11px] font-semibold text-slate-200 transition cursor-pointer';
+      });
+
+      document.getElementById('utility-filter-menu')?.classList.remove('is-open');
       applyFilters();
     }
 
@@ -1839,6 +2044,7 @@
       if (searchEl) searchEl.value = '';
       selectFilterAgent('ALL');
       selectFilterSite('ALL', 'All Sites', 'ALL');
+      selectFilterUtility('ALL', 'All Utility', 'ALL');
       setSideFilter('ALL', false);
       renderMapTabs(true);
       applyFilters();
@@ -1847,6 +2053,7 @@
     function applyFilters() {
       const agentFilter = document.getElementById('filter-agent')?.value || 'ALL';
       const siteFilter = document.getElementById('filter-site')?.value || 'ALL';
+      const utilityFilter = document.getElementById('filter-utility')?.value || 'ALL';
       const searchQuery = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
 
       const filtered = lineups.filter(item => {
@@ -1854,8 +2061,10 @@
         if (selectedSide !== 'ALL' && item.side !== selectedSide) return false;
         if (agentFilter !== 'ALL' && item.agent !== agentFilter) return false;
         if (siteFilter !== 'ALL' && item.site !== siteFilter) return false;
+        const itemUtil = resolveLineupUtility(item);
+        if (utilityFilter !== 'ALL' && itemUtil !== utilityFilter) return false;
         if (searchQuery) {
-          const haystack = `${item.title} ${item.map} ${item.agent} ${item.site} ${item.standDesc} ${item.hudDesc} ${item.landDesc} ${item.throwType}`.toLowerCase();
+          const haystack = `${item.title} ${item.map} ${item.agent} ${item.site} ${itemUtil} ${item.standDesc} ${item.hudDesc} ${item.landDesc} ${item.throwType}`.toLowerCase();
           if (!haystack.includes(searchQuery)) return false;
         }
         return true;
@@ -1886,6 +2095,8 @@
           ? 'bg-valRed text-white'
           : 'bg-valTeal text-slate-950';
         const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
+        const utilKey = resolveLineupUtility(item);
+        const utilMeta = UTILITY_TYPES[utilKey] || UTILITY_TYPES.Molly;
 
         return `
           <article onclick="openDetailModal('${escapeHtml(item.id)}')" class="group bg-valCard hover:bg-valCardHover border border-valBorder hover:border-valRed/70 rounded-xl overflow-hidden shadow-md transition-all cursor-pointer flex flex-row sm:flex-col">
@@ -1904,13 +2115,19 @@
                 </span>
               </div>
 
-              <!-- Bottom Agent Avatar & Video Pill -->
-              <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between">
-                <div class="hidden sm:flex items-center gap-1.5 bg-black/75 backdrop-blur-sm pr-2 pl-1 py-0.5 rounded-lg border border-white/10">
-                  <img src="${getAgentAvatarUrl(item.agent)}" alt="${escapeHtml(item.agent)}" class="w-4 h-4 rounded object-cover" />
-                  <span class="text-[10px] font-bold text-white">${escapeHtml(item.agent)}</span>
+              <!-- Bottom Agent Avatar & Utility/Video Pills -->
+              <div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1">
+                <div class="hidden sm:flex items-center gap-1.5 bg-black/75 backdrop-blur-sm pr-2 pl-1 py-0.5 rounded-lg border border-white/10 min-w-0">
+                  <img src="${getAgentAvatarUrl(item.agent)}" alt="${escapeHtml(item.agent)}" class="w-4 h-4 rounded object-cover shrink-0" />
+                  <span class="text-[10px] font-bold text-white truncate">${escapeHtml(item.agent)}</span>
                 </div>
-                ${hasVideo ? `<span class="px-1.5 py-0.5 rounded bg-black/80 sm:bg-valTeal/20 border border-valTeal/50 text-[9px] font-bold text-valTeal ml-auto">VIDEO</span>` : ''}
+                <div class="flex items-center gap-1 ml-auto shrink-0">
+                  <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-bold border ${utilMeta.badgeClass}">
+                    <img src="${escapeHtml(utilMeta.iconUrl)}" alt="${escapeHtml(utilMeta.short)}" class="w-3 h-3 object-contain" />
+                    <span>${utilMeta.short}</span>
+                  </span>
+                  ${hasVideo ? `<span class="px-1.5 py-0.5 rounded bg-black/80 sm:bg-valTeal/20 border border-valTeal/50 text-[9px] font-bold text-valTeal">VID</span>` : ''}
+                </div>
               </div>
             </div>
 
@@ -1952,6 +2169,7 @@
       currentDetailTab = 0;
       isDetailSplitView = false;
       isDetailZoomed = false;
+      updateUrlLineupParam(item.id);
 
       const sideBadge = document.getElementById('detail-side-badge');
       if (sideBadge) {
@@ -1960,6 +2178,17 @@
           ? 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valRed/20 text-valRed border border-valRed/40'
           : 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-valTeal/20 text-valTeal border border-valTeal/40';
       }
+
+      const utilKey = resolveLineupUtility(item);
+      const utilMeta = UTILITY_TYPES[utilKey] || UTILITY_TYPES.Molly;
+      const utilBadge = document.getElementById('detail-utility-badge');
+      if (utilBadge) {
+        utilBadge.innerHTML = `<img src="${escapeHtml(utilMeta.iconUrl)}" alt="${escapeHtml(utilMeta.short)}" class="w-3.5 h-3.5 object-contain" /><span>${utilMeta.short}</span>`;
+        utilBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border ${utilMeta.badgeClass}`;
+      }
+
+      const copyLbl = document.getElementById('copy-share-link-label');
+      if (copyLbl) copyLbl.textContent = 'Copy Link';
 
       document.getElementById('detail-map-badge').textContent = item.map;
       document.getElementById('detail-site-badge').textContent = item.site;
@@ -1997,6 +2226,7 @@
       if (mediaBox) mediaBox.innerHTML = '';
       currentDetailLineup = null;
       isDetailZoomed = false;
+      updateUrlLineupParam(null);
     }
 
     function updateSplitViewUI() {
@@ -2249,6 +2479,7 @@
         document.getElementById('form-map').value = item.map;
         document.getElementById('form-side').value = item.side;
         document.getElementById('form-site').value = item.site;
+        document.getElementById('form-utility').value = resolveLineupUtility(item);
         selectFormAgent(item.agent || 'Sova');
         document.getElementById('form-title').value = item.title || '';
         document.getElementById('form-stand').value = item.standDesc || '';
@@ -2268,6 +2499,8 @@
         }
         document.getElementById('form-side').value = selectedSide !== 'ALL' ? selectedSide : 'Attack';
         document.getElementById('form-site').value = 'A Site';
+        const activeUtil = document.getElementById('filter-utility')?.value || 'ALL';
+        document.getElementById('form-utility').value = activeUtil !== 'ALL' ? activeUtil : 'Molly';
         selectFormAgent('Sova');
         document.getElementById('form-title').value = '';
         document.getElementById('form-stand').value = '';
@@ -2493,6 +2726,7 @@
         map: document.getElementById('form-map').value,
         side: document.getElementById('form-side').value,
         site: siteVal,
+        utilityType: document.getElementById('form-utility').value || 'Molly',
         agent: document.getElementById('form-agent').value,
         title: document.getElementById('form-title').value.trim(),
         standDesc: document.getElementById('form-stand').value.trim(),
@@ -3048,6 +3282,12 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const deepId = (params.get('lineup') || params.get('id') || '').trim();
+        if (deepId) pendingDeepLinkLineupId = deepId;
+      } catch (e) {}
+
       const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
       applySiteTheme(savedTheme);
       loadLocalState();
@@ -3058,6 +3298,7 @@
       updateOwnerUI();
       initAnnotatorEvents();
       initMobileDetailSwipe();
+      tryOpenPendingDeepLink();
       initGithubSync(false);
 
       // Keep sliding pills aligned on window resize
@@ -3066,7 +3307,7 @@
         updateSideSlidingPill(true);
       });
 
-      // Close agent or site dropdown if clicking outside
+      // Close agent, site, or utility dropdown if clicking outside
       document.addEventListener('click', (e) => {
         const agentWrapper = document.getElementById('agent-filter-wrapper');
         const agentMenu = document.getElementById('agent-filter-menu');
@@ -3078,6 +3319,12 @@
         const siteMenu = document.getElementById('site-filter-menu');
         if (siteWrapper && siteMenu && !siteWrapper.contains(e.target)) {
           siteMenu.classList.remove('is-open');
+        }
+
+        const utilityWrapper = document.getElementById('utility-filter-wrapper');
+        const utilityMenu = document.getElementById('utility-filter-menu');
+        if (utilityWrapper && utilityMenu && !utilityWrapper.contains(e.target)) {
+          utilityMenu.classList.remove('is-open');
         }
       });
 
